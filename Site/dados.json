@@ -21,7 +21,10 @@
           3,
           4
         ]
-      }
+      },
+      "email": "deivid@checktrain.com",
+      "senha_hash": "pbkdf2$74c9cb4a50d9e7e0$2b388a96f4df6b8bba7810e338a29db704ee1b2f18a291f2adcc2829b7b6cb6d",
+      "perfil": "maquinista"
     },
     {
       "id": "M02",
@@ -44,7 +47,10 @@
           3,
           4
         ]
-      }
+      },
+      "email": "enzo@checktrain.com",
+      "senha_hash": "pbkdf2$5d689565a977ac59$690fde64b6be98d34f5faf11e253a49bd205c2e12ad78e4ee4c57def6d2a0c86",
+      "perfil": "admin"
     },
     {
       "id": "M03",
@@ -68,7 +74,10 @@
           4,
           5
         ]
-      }
+      },
+      "email": "ana@checktrain.com",
+      "senha_hash": "pbkdf2$4383b663053053e6$f8e5dbb557041dae4422521e3a8bfcea5f8608a761967e855936211753fe9c21",
+      "perfil": "maquinista"
     },
     {
       "id": "M04",
@@ -92,7 +101,10 @@
           4,
           6
         ]
-      }
+      },
+      "email": "carlos.mendes@checktrain.com",
+      "senha_hash": "pbkdf2$bae2df0c3753983d$d661573bfbe1162031b52560d21c016fcfd1d15abf17b0ae069e7e8ee1f4560a",
+      "perfil": "maquinista"
     },
     {
       "id": "M05",
@@ -115,7 +127,10 @@
           5,
           6
         ]
-      }
+      },
+      "email": "juliana.rocha@checktrain.com",
+      "senha_hash": "pbkdf2$8b11ed6e14e3eb2d$f3bf09e6be94bb6adb25590517ffeb5f853115ed1cfcc1b66d4b7e0ff089e4f0",
+      "perfil": "maquinista"
     },
     {
       "id": "M06",
@@ -138,7 +153,10 @@
           6,
           0
         ]
-      }
+      },
+      "email": "rafael.lima@checktrain.com",
+      "senha_hash": "pbkdf2$9dff2f9996d5d271$dfeda3c9c671e36f7186c33e58edf8008ff29f487f555be8cd8d76b45a26e7b1",
+      "perfil": "maquinista"
     }
   ],
   "motoristas": [
@@ -148,7 +166,10 @@
       "veiculo": "Spin branca",
       "placa": "ABC-1D23",
       "telefone": "(11) 98000-0001",
-      "distancia_min": 6
+      "distancia_min": 6,
+      "email": "paulo.ribeiro@checktrain.com",
+      "senha_hash": "pbkdf2$059a152040051839$ae863b45adf9c8a5e7dfaed927d52a513e74a98bd4e9bdf3141ae76464574ed8",
+      "perfil": "motorista"
     },
     {
       "id": "D02",
@@ -156,7 +177,10 @@
       "veiculo": "Onix prata",
       "placa": "DEF-4G56",
       "telefone": "(11) 98000-0002",
-      "distancia_min": 11
+      "distancia_min": 11,
+      "email": "fernanda.alves@checktrain.com",
+      "senha_hash": "pbkdf2$649476be86e344c0$8f827c03c826e80c0eb323046162bb90043b64d434b1a182721f567309348882",
+      "perfil": "motorista"
     },
     {
       "id": "D03",
@@ -164,7 +188,10 @@
       "veiculo": "Doblò branca",
       "placa": "GHI-7J89",
       "telefone": "(11) 98000-0003",
-      "distancia_min": 4
+      "distancia_min": 4,
+      "email": "marcio.teixeira@checktrain.com",
+      "senha_hash": "pbkdf2$123bad781594d1e0$3a385569ac468b4fdad17ec9f7e77505bc660ead2b15bd35df9e7f0979c1cf5f",
+      "perfil": "motorista"
     },
     {
       "id": "D04",
@@ -172,7 +199,10 @@
       "veiculo": "HB20 preto",
       "placa": "JKL-0M12",
       "telefone": "(11) 98000-0004",
-      "distancia_min": 15
+      "distancia_min": 15,
+      "email": "luciana.prado@checktrain.com",
+      "senha_hash": "pbkdf2$1e52e0b5626a8d82$49a644f34ed59e73a492a505470e448345c75cdda58ab01a1b3680e866f2d8a5",
+      "perfil": "motorista"
     },
     {
       "id": "D05",
@@ -180,7 +210,28 @@
       "veiculo": "Spin prata",
       "placa": "MNO-3P45",
       "telefone": "(11) 98000-0005",
-      "distancia_min": 9
+      "distancia_min": 9,
+      "email": "roberto.nunes@checktrain.com",
+      "senha_hash": "pbkdf2$071f6a19d162c778$051959a091022626fd07df53c2b058304e98e8ecfaa1a08533a9559445710bda",
+      "perfil": "motorista"
+    }
+  ],
+  "usuarios": [
+    {
+      "id": "U01",
+      "nome": "Central de Controle",
+      "cargo": "Operador da sala",
+      "perfil": "operador",
+      "email": "sala@checktrain.com",
+      "senha_hash": "pbkdf2$93e4b6c4946b7178$9de910676cc943e4f77811b6bf4fbb698f40f729fbc3f7b6f954b7424546f804"
+    },
+    {
+      "id": "U02",
+      "nome": "Administrador",
+      "cargo": "Administrador do sistema",
+      "perfil": "admin",
+      "email": "admin@checktrain.com",
+      "senha_hash": "pbkdf2$e349bf37c934fce4$48419b3c236bd6065458f8c6888b9a846d25a9a1dce6e403b973b57fb3b402b7"
     }
   ]
 }

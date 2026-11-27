@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CheckTrain — Motorista</title>
+<style>
+  :root {
+    --bg: #f3f6f6; --card: #fff; --borda: #dde4e4; --texto: #1d2b2b; --suave: #5d6b6b;
+    --vale: #007e7a; --vale-escuro: #00574f; --vale-claro: #e6f2f1; --amarelo: #edb111;
+    --verde: #2e9e4f; --vermelho: #d32f2f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Segoe UI", "Open Sans", system-ui, -apple-system, Roboto, sans-serif;
+         background: var(--bg); color: var(--texto); }
+  a { color: var(--vale); }
+
+  header { background: #fff; box-shadow: 0 2px 10px rgba(0,60,57,.08); padding: 12px 18px; position: sticky; top: 0; z-index: 3;
+           display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .marca { display: flex; align-items: center; gap: 10px; }
+  .marca svg { width: 36px; height: 36px; flex: none; }
+  .marca b { display: block; font-size: 19px; font-weight: 800; color: var(--vale); line-height: 1.1; }
+  .marca b i { font-style: normal; color: var(--amarelo); }
+  .marca span { display: block; font-size: 12px; color: var(--suave); }
+  #relogio { font-size: 13px; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 16px 14px 40px; display: grid; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--borda); border-radius: 16px; padding: 16px;
+          box-shadow: 0 1px 3px rgba(0,60,57,.06); }
+  .card h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--vale); font-weight: 700; }
+
+  button, .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 18px; border-radius: 999px; cursor: pointer;
+                 border: 1.5px solid var(--vale); background: #fff; color: var(--vale); text-decoration: none;
+                 display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button:hover, .btn:hover { background: var(--vale-claro); }
+  .prim { background: var(--vale); color: #fff; }
+  .prim:hover { background: var(--vale-escuro); }
+  .grande { width: 100%; padding: 14px; font-size: 16px; }
+
+  .avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none;
+            background: var(--vale); color: #fff; font-weight: 700; font-size: 21px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .03em; white-space: nowrap; }
+  .b-verde { background: rgba(46,158,79,.12); color: #1e7a3c; }
+  .b-amarelo { background: rgba(237,177,17,.22); color: #7a5400; }
+  .b-vermelho { background: rgba(211,47,47,.1); color: #b71c1c; }
+  .b-azul { background: var(--vale-claro); color: var(--vale-escuro); }
+  .b-cinza { background: #eef2f2; color: #4a5757; }
+
+  /* Escolha do motorista */
+  #telaEscolha { position: fixed; inset: 0; z-index: 5; background: linear-gradient(135deg, var(--vale), var(--vale-escuro));
+                 display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .escolha { width: 100%; max-width: 440px; background: #fff; border-radius: 20px; padding: 26px 22px;
+             box-shadow: 0 20px 50px rgba(0,40,38,.35); }
+  .escolha .marca { justify-content: center; margin-bottom: 4px; }
+  .escolha p { text-align: center; color: var(--suave); font-size: 14px; margin: 6px 0 18px; }
+  .op-mot { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; margin-bottom: 8px;
+            border: 1px solid var(--borda); border-radius: 12px; background: #fff; color: var(--texto); font-weight: 400;
+            justify-content: flex-start; text-align: left; }
+  .op-mot:hover { border-color: var(--vale); background: var(--vale-claro); }
+  .op-mot .avatar { width: 38px; height: 38px; font-size: 15px; }
+  .op-mot small { display: block; color: var(--suave); font-size: 12px; }
+
+  /* Topo do motorista */
+  .eu { display: flex; align-items: center; gap: 14px; }
+  .eu .nome { font-size: 20px; font-weight: 750; }
+  .eu .sub { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .eu button { margin-left: auto; padding: 6px 12px; font-size: 12px; }
+
+  /* Status grande */
+  .status { border-radius: 16px; padding: 18px; text-align: center; }
+  .status .rot { font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+  .status .sub { margin-top: 4px; font-size: 14px; opacity: .9; }
+  .st-livre { background: rgba(46,158,79,.12); color: #1e7a3c; }
+  .st-rota { background: var(--vale); color: #fff; }
+  .st-alta { background: var(--vermelho); color: #fff; animation: pisca 1s infinite; }
+  @keyframes pisca { 50% { background: #8e1b1b; } }
+
+  /* Maquinista */
+  .maq { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .maq .nome { font-size: 22px; font-weight: 800; color: var(--vale-escuro); line-height: 1.15; }
+  .maq .sub { color: var(--suave); font-size: 14px; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .info div { background: #f7f9f9; border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .info span { display: block; font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+  .sono { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+
+  /* Rota */
+  .trajeto { position: relative; padding-left: 28px; }
+  .trajeto::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 3px; background: var(--borda); border-radius: 2px; }
+  .ponto-rota { position: relative; padding: 4px 0 16px; }
+  .ponto-rota:last-child { padding-bottom: 4px; }
+  .ponto-rota::before { content: ""; position: absolute; left: -24px; top: 7px; width: 13px; height: 13px; border-radius: 50%;
+                        background: #fff; border: 3px solid var(--borda); }
+  .ponto-rota.feito::before { background: var(--vale); border-color: var(--vale); }
+  .ponto-rota.atual::before { background: var(--amarelo); border-color: var(--amarelo); box-shadow: 0 0 0 5px rgba(237,177,17,.25); }
+  .ponto-rota .t { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+  .ponto-rota .end { font-size: 15px; font-weight: 600; margin: 2px 0 6px; }
+  .ponto-rota .btn { padding: 5px 12px; font-size: 12px; }
+  .etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 14px; }
+  .etapas div { height: 7px; border-radius: 4px; background: var(--borda); position: relative; overflow: hidden; }
+  .etapas div > i { position: absolute; inset: 0; width: 0; background: var(--vale); transition: width .4s; }
+  .etapas-rot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font-size: 12px; color: var(--suave); margin-top: 5px; }
+  .etapas-rot .at { color: var(--texto); font-weight: 700; }
+  .eta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-size: 14px; color: var(--suave); }
+  .eta b { font-size: 26px; color: var(--texto); font-variant-numeric: tabular-nums; }
+
+  /* Chamados abertos */
+  .sol { border: 1px solid var(--borda); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #f7f9f9; }
+  .sol.alta { border-color: rgba(211,47,47,.55); background: rgba(211,47,47,.04); }
+  .sol .l1 { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sol .rota { font-size: 13px; color: var(--suave); margin: 6px 0 10px; }
+  .vazio { color: var(--suave); font-size: 14px; padding: 6px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600;
+       padding: 6px; border-bottom: 1px solid var(--borda); }
+  td { padding: 8px 6px; border-bottom: 1px solid var(--borda); }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--texto); color: #fff;
+           padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 9; display: none; max-width: 90%; }
+  #offline { display: none; background: var(--vermelho); color: #fff; text-align: center; padding: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icoTrem" viewBox="0 0 48 48">
+    <rect x="10" y="5" width="28" height="30" rx="7" fill="#007e7a"/>
+    <rect x="14" y="10" width="20" height="10" rx="2.5" fill="#fff"/>
+    <rect x="10" y="24" width="28" height="4" fill="#edb111"/>
+    <circle cx="17" cy="31" r="2.2" fill="#fff"/><circle cx="31" cy="31" r="2.2" fill="#fff"/>
+    <path d="M15 35 L9 44 M33 35 L39 44" stroke="#00574f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 41 H36" stroke="#00574f" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div id="offline">Sem conexão com a central (servidor.py está rodando?)</div>
+
+<!-- Escolha de quem é o motorista (fica salvo neste aparelho) -->
+<div id="telaEscolha" hidden>
+  <div class="escolha">
+    <div class="marca"><svg><use href="#icoTrem"/></svg><div><b>Check<i>Train</i></b><span>Área do motorista</span></div></div>
+    <p>Quem está dirigindo hoje?</p>
+    <div id="listaMot"><div class="vazio">Carregando motoristas...</div></div>
+  </div>
+</div>
+
+<header>
+  <div class="marca"><svg><use href="#icoTrem"/></svg><div><b>Check<i>Train</i></b><span>Área do motorista</span></div></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span id="relogio">--:--:--</span>
+    <button id="btnSair" style="padding:6px 14px;font-size:13px" hidden>Sair</button>
+  </div>
+</header>
+
+<main id="app" hidden>
+  <section class="card">
+    <div class="eu">
+      <div class="avatar" id="euAvatar">?</div>
+      <div><div class="nome" id="euNome">—</div><div class="sub" id="euSub">—</div></div>
+      <button id="btnTrocar">Trocar</button>
+    </div>
+  </section>
+
+  <div class="status" id="status"><div class="rot" id="stRot">—</div><div class="sub" id="stSub"></div></div>
+
+  <!-- Corrida em andamento -->
+  <section class="card" id="cardMaq" hidden>
+    <h2 id="tMaq">Maquinista que você vai buscar</h2>
+    <div class="maq">
+      <div class="avatar" id="maqAvatar" style="width:64px;height:64px;font-size:26px">?</div>
+      <div style="min-width:0">
+        <div class="nome" id="maqNome">—</div>
+        <div class="sub" id="maqSub">—</div>
+        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap" id="maqBadges"></div>
+      </div>
+    </div>
+    <div class="info" id="maqInfo"></div>
+    <div class="sono" id="maqSono" hidden></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <a class="btn prim" id="maqLigar" href="#">📞 Ligar para o maquinista</a>
+    </div>
+  </section>
+
+  <section class="card" id="cardRota" hidden>
+    <h2>Trajeto <span id="rotaId" style="color:var(--suave);font-weight:600"></span></h2>
+    <div class="trajeto">
+      <div class="ponto-rota" id="pVoce"><div class="t">Você</div><div class="end" id="rVoce">—</div></div>
+      <div class="ponto-rota" id="pBusca"><div class="t">Buscar o maquinista em</div><div class="end" id="rOrigem">—</div>
+        <a class="btn" id="mapOrigem" target="_blank" rel="noopener">🗺 Abrir no mapa</a></div>
+      <div class="ponto-rota" id="pDestino"><div class="t">Levar até</div><div class="end" id="rDestino">—</div>
+        <a class="btn" id="mapDestino" target="_blank" rel="noopener">🗺 Abrir no mapa</a></div>
+    </div>
+    <div class="etapas"><div><i id="e0"></i></div><div><i id="e1"></i></div><div><i id="e2"></i></div></div>
+    <div class="etapas-rot"><span id="l0">A caminho</span><span id="l1">Embarque</span><span id="l2">Em viagem</span></div>
+    <div class="eta"><span id="etaRot">Chegada prevista</span><b id="etaVal">—</b></div>
+    <div style="font-size:12px;color:var(--suave);margin-top:6px" id="rotaObs"></div>
+  </section>
+
+  <!-- Sem corrida: aguardando a sala de controle -->
+  <section class="card" id="cardEspera" hidden>
+    <h2>Aguardando a sala de controle</h2>
+    <div class="vazio" style="line-height:1.5">Quando um maquinista passar o crachá na estação, a sala de controle
+      vai alocar um motorista. Se for você, a corrida aparece aqui automaticamente — com quem buscar, onde e o trajeto.</div>
+  </section>
+
+  <section class="card">
+    <h2>Suas corridas hoje</h2>
+    <div id="historico"><div class="vazio">Nenhuma corrida ainda.</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ini = n => (n || "?").trim().charAt(0).toUpperCase();
+const CORES_AV = ["#007e7a", "#00574f", "#2a9d8f", "#3d6e70", "#b07a00", "#4f7f3a", "#00838f"];
+const corAvatar = id => CORES_AV[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES_AV.length];
+const mapa = end => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(end.replace(/\s*\(.*\)$/, ""));
+const ETAPAS = ["A_CAMINHO", "EMBARQUE", "EM_VIAGEM"];
+const ROT = {A_CAMINHO: "A caminho", EMBARQUE: "Embarque", EM_VIAGEM: "Em viagem", CONCLUIDA: "Concluída", CANCELADA: "Cancelada"};
+const SONO = {
+  ACORDADO: ["rgba(46,158,79,.12)", "#1e7a3c", "Acordado na cabine"],
+  SONOLENTO: ["rgba(237,177,17,.2)", "#8a5f00", "Ficando sonolento"],
+  DORMINDO: ["#d32f2f", "#fff", "DORMINDO na cabine — prioridade máxima"],
+  SEM_ROSTO: ["#eef2f2", "#4a5757", "Fora do alcance da câmera"],
+};
+
+const params = new URLSearchParams(location.search);
+let meuId = params.get("id") || localStorage.getItem("motorista_id");
+let ultimaCorrida = undefined, ultimo = null;   // undefined = ainda não carregou (não avisa no 1º carregamento)
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4000);
+}
+function escolher(id) {
+  meuId = id; localStorage.setItem("motorista_id", id);
+  history.replaceState(null, "", "?id=" + encodeURIComponent(id));
+  ultimaCorrida = undefined;
+  if (ultimo) render(ultimo);
+}
+let usuario = null;   // sessão: motorista vê só a si mesmo; sala/admin podem escolher o motorista
+$("btnSair").onclick = async () => {
+  await fetch("/api/logout", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" }).catch(() => {});
+  location.href = "/";
+};
+$("btnTrocar").onclick = () => { meuId = null; localStorage.removeItem("motorista_id"); history.replaceState(null, "", location.pathname); render(ultimo); };
+
+function renderEscolha(sala) {
+  $("listaMot").innerHTML = sala.motoristas.map(m => `
+    <button class="op-mot" data-id="${esc(m.id)}">
+      <div class="avatar" style="background:${corAvatar(m.id)}">${esc(ini(m.nome))}</div>
+      <div style="flex:1"><b>${esc(m.nome)}</b><small>${esc(m.veiculo)} · ${esc(m.placa)}</small></div>
+      ${m.status === "DISPONIVEL" ? '<span class="badge b-verde">LIVRE</span>' : '<span class="badge b-amarelo">EM ROTA</span>'}
+    </button>`).join("");
+  $("listaMot").querySelectorAll("button").forEach(b => b.onclick = () => escolher(b.dataset.id));
+}
+
+function render(d) {
+  if (!d || !d.sala) return;
+  $("relogio").textContent = (d.hora_servidor || "").split(" ")[1] || "--:--:--";
+  const sala = d.sala;
+  if (usuario && usuario.perfil === "motorista") meuId = usuario.id;   // travado no próprio motorista
+  $("btnTrocar").hidden = !usuario || usuario.perfil === "motorista";
+  const eu = meuId && sala.motoristas.find(m => m.id === meuId);
+  $("telaEscolha").hidden = !!eu;
+  $("app").hidden = !eu;
+  if (!eu) { renderEscolha(sala); return; }
+
+  // ---- eu ----
+  $("euAvatar").textContent = ini(eu.nome);
+  $("euAvatar").style.background = corAvatar(eu.id);
+  $("euNome").textContent = eu.nome;
+  $("euSub").textContent = `${eu.veiculo} · ${eu.placa} · ${eu.telefone}`;
+
+  const c = eu.corrida ? sala.corridas.find(x => x.id === eu.corrida) : null;
+  const m = c ? sala.maquinistas.find(x => x.id === c.maquinista_id) : null;
+
+  // aviso quando chega uma corrida nova
+  if (ultimaCorrida !== undefined && c && c.id !== ultimaCorrida) {
+    toast(`Nova corrida: buscar ${c.maquinista}`);
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  }
+  ultimaCorrida = c ? c.id : null;
+
+  // ---- status ----
+  const st = $("status");
+  if (!c) {
+    st.className = "status st-livre";
+    $("stRot").textContent = "DISPONÍVEL";
+    $("stSub").textContent = `Aguardando a sala de controle alocar uma corrida · você está a ~${eu.distancia_min} min da base`;
+  } else {
+    const alta = c.prioridade === "alta";
+    st.className = "status " + (alta ? "st-alta" : "st-rota");
+    const minutos = Math.max(0, Math.ceil(c.restante_s / sala.seg_por_min));
+    $("stRot").textContent = alta ? "⚠ URGENTE — " + ROT[c.etapa].toUpperCase() : ROT[c.etapa].toUpperCase();
+    $("stSub").textContent = {
+      A_CAMINHO: `Vá buscar ${c.maquinista} — chegada em ~${minutos} min`,
+      EMBARQUE: `${c.maquinista} está embarcando`,
+      EM_VIAGEM: `Levando ${c.maquinista} — faltam ~${minutos} min`,
+    }[c.etapa] || "";
+  }
+
+  // ---- maquinista ----
+  $("cardMaq").hidden = !c;
+  if (c) {
+    $("tMaq").textContent = c.etapa === "A_CAMINHO" ? "Maquinista que você vai buscar" : "Maquinista a bordo";
+    $("maqAvatar").textContent = ini(c.maquinista);
+    $("maqAvatar").style.background = corAvatar(c.maquinista_id);
+    $("maqNome").textContent = c.maquinista;
+    $("maqSub").textContent = m ? `${m.cargo} · ${m.trem}` : "";
+    const b = [];
+    b.push(c.prioridade === "alta" ? '<span class="badge b-vermelho">PRIORIDADE ALTA</span>' : '<span class="badge b-azul">PRIORIDADE NORMAL</span>');
+    b.push(`<span class="badge b-cinza">${esc(c.motivo.toUpperCase())}</span>`);
+    if ((d.chegadas || []).some(x => x.solicitacao_id && x.solicitacao_id === c.solicitacao_id)) b.push('<span class="badge b-verde">🚉 CRACHÁ LIDO NA ESTAÇÃO</span>');
+    $("maqBadges").innerHTML = b.join("");
+    const info = m ? [["Matrícula", m.matricula], ["Telefone", m.telefone], ["Base / estação", m.base],
+                      ["Trem", m.trem], ["Turno", `${m.turno.inicio} às ${m.turno.fim}`], ["Alertas de sono", m.alertas]] : [];
+    $("maqInfo").innerHTML = info.map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("");
+    $("maqLigar").href = m ? "tel:" + m.telefone.replace(/\D/g, "") : "#";
+    $("maqLigar").hidden = !m;
+
+    // estado de sono ao vivo (só se este maquinista é quem está logado na cabine)
+    const sono = m && m.logado ? SONO[d.sono.estado] : null;
+    $("maqSono").hidden = !sono;
+    if (sono) {
+      $("maqSono").style.background = sono[0]; $("maqSono").style.color = sono[1];
+      $("maqSono").textContent = "Câmera da cabine agora: " + sono[2];
+    }
+  }
+
+  // ---- trajeto ----
+  $("cardRota").hidden = !c;
+  if (c) {
+    $("rotaId").textContent = `· corrida ${c.id}`;
+    $("rVoce").textContent = `${eu.veiculo} ${eu.placa}`;
+    $("rOrigem").textContent = c.origem;
+    $("rDestino").textContent = c.destino;
+    $("mapOrigem").href = mapa(c.origem);
+    $("mapDestino").href = mapa(c.destino);
+    const idx = ETAPAS.indexOf(c.etapa);
+    $("pVoce").className = "ponto-rota " + (idx === 0 ? "atual" : "feito");
+    $("pBusca").className = "ponto-rota " + (idx === 1 ? "atual" : idx > 1 ? "feito" : "");
+    $("pDestino").className = "ponto-rota " + (idx === 2 ? "atual" : "");
+    const frac = c.etapa_total_s ? Math.min(1, Math.max(0, 1 - c.restante_s / c.etapa_total_s)) : 0;
+    ETAPAS.forEach((e, i) => {
+      $("e" + i).style.width = (i < idx ? 100 : i === idx ? frac * 100 : 0) + "%";
+      $("l" + i).className = i === idx ? "at" : "";
+    });
+    const minutos = Math.max(0, Math.ceil(c.restante_s / sala.seg_por_min));
+    $("etaRot").textContent = {A_CAMINHO: "Chegada ao local de embarque", EMBARQUE: "Tempo de embarque", EM_VIAGEM: "Chegada ao destino"}[c.etapa];
+    $("etaVal").textContent = `~${minutos} min`;
+    $("rotaObs").textContent = `Alocado por ${c.alocado_por} às ${c.inicio}. Tempo simulado: ${sala.seg_por_min}s = 1 min.`;
+  }
+
+  // ---- sem corrida: aguardando a sala ----
+  $("cardEspera").hidden = !!c;
+
+  // ---- histórico ----
+  const minhas = sala.corridas.filter(x => x.motorista_id === meuId && (x.etapa === "CONCLUIDA" || x.etapa === "CANCELADA"));
+  $("historico").innerHTML = minhas.length ? `<table><tr><th>Corrida</th><th>Maquinista</th><th>Motivo</th><th>Horário</th><th>Situação</th></tr>${
+    minhas.map(x => `<tr><td>${esc(x.id)}</td><td>${esc(x.maquinista)}</td><td>${esc(x.motivo)}</td><td>${esc(x.inicio)}–${esc(x.fim || "")}</td>
+      <td>${x.etapa === "CONCLUIDA" ? '<span class="badge b-verde">CONCLUÍDA</span>' : '<span class="badge b-cinza">CANCELADA</span>'}</td></tr>`).join("")}</table>`
+    : '<div class="vazio">Nenhuma corrida ainda.</div>';
+}
+
+async function atualizar() {
+  try {
+    const r = await fetch("/api/motorista/estado", { cache: "no-store" });
+    if (r.status === 401 || r.status === 403) { location.href = "/"; return; }   // precisa de login de motorista
+    ultimo = await r.json();
+    $("offline").style.display = "none";
+    render(ultimo);
+  } catch (e) { $("offline").style.display = "block"; }
+}
+(async () => {
+  const r = await fetch("/api/sessao", { cache: "no-store" }).catch(() => null);
+  if (!r || !r.ok) { location.href = "/"; return; }
+  usuario = (await r.json()).usuario;
+  $("btnSair").hidden = false;
+  atualizar();
+  setInterval(atualizar, 1000);
+})();
+</script>
+</body>
+</html>

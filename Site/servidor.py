@@ -52,6 +52,7 @@ PASTA_PROJETO = os.path.dirname(PASTA_SITE)
 CAMINHO_DETECTOR = os.path.join(PASTA_PROJETO, "Lesley", "Lesley", "detector_sono.py")
 ARQUIVO_REGISTROS = os.path.join(PASTA_SITE, "registros.csv")
 ARQUIVO_HTML = os.path.join(PASTA_SITE, "index.html")
+ARQUIVO_HTML_MOTORISTA = os.path.join(PASTA_SITE, "motorista.html")  # tela do motorista (celular)
 LANCADOR = os.path.join(PASTA_SITE, "executar_detector.py")
 PORTA_VIDEO = 8092        # porta interna onde o lançador publica o vídeo
 MOSTRAR_JANELA = True     # False = esconde a janela do OpenCV (vídeo só no site)
@@ -80,12 +81,13 @@ telegram = None  # criado no main()
 estado = {
     "modo_demo": False,
     "fonte_camera": "",
-    "login_erro": None,      # {"epc", "hora"} quando um crachá não cadastrado tenta entrar
+    "login_erro": None,      # {"msg", "hora"} quando e-mail/senha não conferem
     "detector": {"habilitado": True, "status": "parado", "mensagem": "", "pid": None},
     "sono": {"estado": "DESCONHECIDO", "ear": None, "tempo_fechado": None, "desde": None},
     "rfid": {"status": "desconectado", "porta": None, "porta_config": "AUTO", "mensagem": ""},
     "operador": None,        # {"nome", "cargo", "epc", "desde"}
-    "ultimo_cracha": None,   # última leitura, cadastrada ou não
+    "ultimo_cracha": None,   # última leitura no RFID da estação, cadastrada ou não
+    "chegadas": [],          # crachás lidos na estação (mais recente primeiro)
     "alertas_por_operador": {},
     "eventos": deque(maxlen=300),
 }
@@ -166,7 +168,7 @@ def ao_mudar_sono(novo, ear=None, duracao=None):
             registrar_evento("SONO", "critico", f"{quem} DORMINDO")
             # Liga com a sala de controle: pede um motorista para retirar o maquinista
             if op and sala:
-                m = sala.maquinista_por_epc(op["epc"])
+                m = sala.maquinista(op.get("id")) or sala.maquinista_por_epc(op.get("epc"))
                 if m:
                     sala.solicitar(m["id"], "Alerta de sono", criado_por="Detector de sono (automático)")
         elif novo == "SONOLENTO":
@@ -177,48 +179,217 @@ def ao_mudar_sono(novo, ear=None, duracao=None):
             registrar_evento("SONO", "atencao", f"Rosto de {quem} não aparece na câmera")
 
 
-def ao_ler_cracha(nome, cargo, epc, rssi, origem="RFID"):
-    """Chamado quando o RFID identifica um funcionário cadastrado (= login)."""
+def iniciar_sessao(m, origem="LOGIN"):
+    """Coloca o funcionário (cadastro do dados.json) como operador logado no painel."""
     with trava:
         estado["login_erro"] = None
+        op = estado["operador"]
+        if op and op.get("id") == m["id"]:
+            return
+        anterior = op["nome"] if op else None
+        estado["operador"] = {"id": m["id"], "nome": m["nome"], "cargo": m["cargo"], "epc": m.get("epc", ""),
+                              "email": m.get("email", ""), "desde": agora_iso(), "origem": origem}
+        if anterior:
+            registrar_evento("LOGIN", "info", f"{m['nome']} ({m['cargo']}) entrou no lugar de {anterior}")
+        else:
+            registrar_evento("LOGIN", "info", f"{m['nome']} ({m['cargo']}) fez login e iniciou o turno")
+
+
+# ---------------------------------------------------------------------------
+# Segurança: sessões (cookie HttpOnly) + perfis de acesso por rota
+# ---------------------------------------------------------------------------
+import secrets  # noqa: E402
+
+COOKIE_SESSAO = "ct_sessao"
+DURACAO_SESSAO_S = 12 * 3600           # sessão expira em 12 h
+MAX_TENTATIVAS = 5                     # tentativas de login erradas...
+JANELA_TENTATIVAS_S = 5 * 60           # ...na mesma conta, do mesmo IP, em 5 min -> bloqueio temporário
+MOSTRAR_CONTAS_TESTE = True            # lista os e-mails de teste na tela de login (desligue em produção)
+sessoes = {}                           # token -> dados do usuário logado
+_tentativas = {}                       # "ip|email" -> [horários de falhas]
+
+TODOS = ("admin", "operador", "maquinista", "motorista")
+SALA = ("admin", "operador")
+ADMIN = ("admin",)
+
+
+def _usuario_publico(u):
+    return {k: u[k] for k in ("tipo", "id", "nome", "cargo", "perfil", "email")}
+
+
+def criar_sessao(tipo, m):
+    token = secrets.token_urlsafe(32)
+    u = {"tipo": tipo, "id": m["id"], "nome": m["nome"], "cargo": m.get("cargo") or "Motorista",
+         "perfil": m["perfil"], "email": m["email"], "expira": time.time() + DURACAO_SESSAO_S}
+    with trava:
+        # limpa sessões vencidas
+        for t in [t for t, x in sessoes.items() if x["expira"] < time.time()]:
+            sessoes.pop(t, None)
+        sessoes[token] = u
+    return token, u
+
+
+def login_bloqueado(ip):
+    agora = time.time()
+    falhas = [t for t in _tentativas.get(ip, []) if agora - t < JANELA_TENTATIVAS_S]
+    _tentativas[ip] = falhas
+    return len(falhas) >= MAX_TENTATIVAS
+
+
+def login_credenciais(email, senha, ip):
+    """Confere e-mail e senha. Devolve (token, usuario, erro)."""
+    chave = f"{ip}|{str(email or '').strip().lower()}"
+    if login_bloqueado(chave):
+        return None, None, "Muitas tentativas erradas. Aguarde alguns minutos e tente de novo."
+    tipo, m = sala.verificar_login(email, senha) if sala else (None, None)
+    if not m:
+        _tentativas.setdefault(chave, []).append(time.time())
+        with trava:
+            registrar_evento("LOGIN", "atencao", f"Tentativa de login recusada para {str(email)[:60]!r}")
+        return None, None, "E-mail ou senha incorretos."
+    _tentativas.pop(chave, None)
+    token, u = criar_sessao(tipo, m)
+    if u["perfil"] == "maquinista" and not sala._em_aberto(m["id"]):
+        iniciar_sessao(m, "LOGIN")        # maquinista logado = quem está na cabine (monitorado)
+    elif u["perfil"] == "maquinista":
+        with trava:
+            registrar_evento("LOGIN", "info", f"{u['nome']} entrou para consultar (turno já encerrado na estação)")
+    else:
+        with trava:
+            registrar_evento("LOGIN", "info", f"{u['nome']} ({u['perfil']}) entrou no sistema")
+    return token, u, None
+
+
+def encerrar_sessao(token):
+    with trava:
+        u = sessoes.pop(token, None)
+        if u and u["perfil"] == "maquinista":
+            op = estado["operador"]
+            if op and op.get("id") == u["id"]:
+                encerrar_turno()
+
+
+def snapshot_maquinista(mid):
+    """Só os dados do próprio maquinista: perfil, função, turno, status e transporte."""
+    with trava:
+        snap = sala.snapshot(estado["operador"], estado["alertas_por_operador"])
+        eu = next((m for m in snap["maquinistas"] if m["id"] == mid), None)
+        op = estado["operador"]
+        na_cabine = bool(op and op.get("id") == mid)
+        return {
+            "hora_servidor": agora_iso(),
+            "eu": eu,
+            "na_cabine": na_cabine,
+            "cabine_desde": op["desde"] if na_cabine else None,
+            "sono": dict(estado["sono"]) if na_cabine else None,
+            "solicitacoes": [x for x in snap["solicitacoes"] if x["maquinista_id"] == mid],
+            "corridas": [c for c in snap["corridas"] if c["maquinista_id"] == mid][:10],
+            "chegadas": [c for c in estado["chegadas"] if c.get("maquinista_id") == mid][:5],
+            "dias": snap["dias"], "seg_por_min": snap["seg_por_min"],
+        }
+
+
+def snapshot_motorista(did, ver_todos=False):
+    """Motorista vê só a própria corrida (e o maquinista dela). Sala/admin podem escolher qualquer motorista."""
+    with trava:
+        snap = sala.snapshot(estado["operador"], estado["alertas_por_operador"])
+        if ver_todos:
+            mots = snap["motoristas"]
+        else:
+            mots = [d for d in snap["motoristas"] if d["id"] == did]
+        ids = {d["id"] for d in mots}
+        corridas = [c for c in snap["corridas"] if c["motorista_id"] in ids]
+        maq_ids = {c["maquinista_id"] for c in corridas}
+        sol_ids = {c.get("solicitacao_id") for c in corridas}
+        maqs = [{k: m[k] for k in ("id", "nome", "cargo", "matricula", "telefone", "base", "trem", "turno",
+                                   "turno_info", "alertas", "logado")} for m in snap["maquinistas"] if m["id"] in maq_ids]
+        logado = any(m["logado"] for m in maqs)
+        return {
+            "hora_servidor": agora_iso(),
+            "sono": {"estado": estado["sono"]["estado"]} if logado else {"estado": "DESCONHECIDO"},
+            "chegadas": [c for c in estado["chegadas"] if c.get("solicitacao_id") in sol_ids],
+            "sala": {"motoristas": mots, "corridas": corridas, "maquinistas": maqs,
+                     "solicitacoes": [], "seg_por_min": snap["seg_por_min"], "dias": snap["dias"]},
+        }
+
+
+# ----- RFID da estação: crachá lido = maquinista chegou na estação (fim de turno) -----
+REPETICAO_RFID_S = 120          # o leitor UHF lê o mesmo crachá sem parar: só conta como nova passagem
+_ultima_leitura_epc = {}        # depois que o cartão ficou 2 min SEM ser lido (cartão encostado não repete)
+
+
+def _nova_passagem(epc, agora):
+    """True se é uma passagem nova do crachá; False se é o mesmo cartão ainda perto do leitor."""
+    anterior = _ultima_leitura_epc.get(epc, 0)
+    _ultima_leitura_epc[epc] = agora      # janela deslizante: cada leitura renova o "ainda está aqui"
+    return agora - anterior >= REPETICAO_RFID_S
+
+
+def _registrar_chegada(chegada):
+    estado["chegadas"].insert(0, chegada)
+    del estado["chegadas"][20:]
+
+
+def ao_ler_cracha(nome, cargo, epc, rssi, origem="RFID"):
+    """Crachá cadastrado passou no leitor da estação -> pede motorista para buscar o maquinista."""
+    agora = time.time()
+    with trava:
         estado["ultimo_cracha"] = {"nome": nome, "cargo": cargo, "epc": epc,
                                    "rssi": rssi, "hora": agora_iso(), "cadastrado": True}
-        op = estado["operador"]
-        if op and op["epc"] == epc:
-            return  # mesmo crachá lido de novo, nada muda
-        anterior = op["nome"] if op else None
-        estado["operador"] = {"nome": nome, "cargo": cargo, "epc": epc, "desde": agora_iso(),
-                              "origem": origem}
-        extra = " (login de teste, sem crachá)" if origem == "TESTE" else ""
-        if anterior:
-            registrar_evento("RFID", "info", f"{nome} ({cargo}) assumiu no lugar de {anterior}{extra}")
+        if not _nova_passagem(epc, agora):
+            return  # mesma pessoa ainda parada no leitor
+
+        m = sala.maquinista_por_epc(epc) if sala else None
+        if m and sala._em_aberto(m["id"]):
+            # já existe solicitação/corrida para essa pessoa: não duplica nem manda outra mensagem
+            registrar_evento("RFID", "info", f"{m['nome']} passou o crachá de novo — transporte já solicitado")
+            op = estado["operador"]
+            if op and op.get("id") == m["id"]:
+                registrar_evento("LOGIN", "info", f"{op['nome']} saiu da cabine (crachá na estação)")
+                estado["operador"] = None
+            return
+        chegada = {"hora": agora_iso(), "nome": m["nome"] if m else nome, "cargo": m["cargo"] if m else cargo,
+                   "epc": epc, "maquinista_id": m["id"] if m else None, "base": m["base"] if m else None,
+                   "solicitacao_id": None, "erro": None, "cadastrado": True}
+        registrar_evento("RFID", "info", f"{chegada['nome']} ({chegada['cargo']}) passou o crachá na estação "
+                                         f"{chegada['base'] or ''} — fim de turno".replace("  ", " "))
+        if not m:
+            chegada["erro"] = "Crachá sem cadastro em dados.json"
         else:
-            registrar_evento("RFID", "info", f"{nome} ({cargo}) fez login e iniciou o turno{extra}")
-
-
-def login_teste(epc):
-    """Login pela tela, sem o leitor físico (para testes)."""
-    for f in ler_funcionarios_ino():
-        if f["epc"] == str(epc).upper():
-            ao_ler_cracha(f["nome"], f["cargo"], f["epc"], None, origem="TESTE")
-            return True
-    return False
+            sol, erro = sala.solicitar(m["id"], "Fim de turno",
+                                       criado_por=f"RFID da estação ({m['base']})", notificar=False)
+            chegada["solicitacao_id"] = sol["id"] if sol else None
+            chegada["erro"] = erro
+            # se essa pessoa estava logada no painel da cabine, o turno dela acabou
+            op = estado["operador"]
+            if op and op.get("id") == m["id"]:
+                registrar_evento("LOGIN", "info", f"{op['nome']} saiu da cabine (crachá na estação) — sessão encerrada")
+                estado["operador"] = None
+        _registrar_chegada(chegada)
+        if telegram:  # avisa o Telegram na hora em que o crachá passa
+            telegram.notificar_chegada(chegada, sol if m else None, sala.livres() if m else [])
 
 
 def ao_ler_cracha_desconhecido(epc, rssi):
+    agora = time.time()
     with trava:
-        if not estado["operador"]:
-            estado["login_erro"] = {"epc": epc, "hora": agora_iso()}
         estado["ultimo_cracha"] = {"nome": None, "cargo": None, "epc": epc,
                                    "rssi": rssi, "hora": agora_iso(), "cadastrado": False}
-        registrar_evento("RFID", "atencao", f"Crachá não cadastrado: {epc}")
+        if not _nova_passagem(epc, agora):
+            return
+        registrar_evento("RFID", "atencao", f"Crachá não cadastrado na estação: {epc}")
+        chegada = {"hora": agora_iso(), "nome": None, "cargo": None, "epc": epc, "maquinista_id": None,
+                   "base": None, "solicitacao_id": None, "erro": "Crachá não cadastrado", "cadastrado": False}
+        _registrar_chegada(chegada)
+        if telegram:
+            telegram.notificar_chegada(chegada)
 
 
 def encerrar_turno():
     with trava:
         op = estado["operador"]
         if op:
-            registrar_evento("RFID", "info", f'{op["nome"]} encerrou o turno')
+            registrar_evento("LOGIN", "info", f'{op["nome"]} saiu do painel')
             estado["operador"] = None
 
 
@@ -443,7 +614,7 @@ def thread_demo():
     roteiro = ["ACORDADO", "ACORDADO", "SONOLENTO", "DORMINDO", "DORMINDO",
                "ACORDADO", "ACORDADO", "SEM_ROSTO", "ACORDADO"]
     time.sleep(1)
-    ao_ler_cracha(*funcionarios[0], -42)
+    iniciar_sessao(sala.maquinista("M01"), "DEMO")
     i = 0
     while True:
         st = roteiro[i % len(roteiro)]
@@ -455,8 +626,8 @@ def thread_demo():
         else:
             ao_mudar_sono(st)
         i += 1
-        if i % 14 == 0:
-            ao_ler_cracha(*funcionarios[(i // 14) % 2], -40)
+        if i % 14 == 0:  # alguém passa o crachá na estação
+            ao_ler_cracha(*funcionarios[1], -40)
         if i % 23 == 0:
             ao_ler_cracha_desconhecido("300833B2DDD90140000000FF", -44)
         time.sleep(2.5)
@@ -467,7 +638,7 @@ def thread_demo():
 # ---------------------------------------------------------------------------
 def snapshot():
     with trava:
-        dados = {k: v for k, v in estado.items() if k != "eventos"}
+        dados = {k: v for k, v in estado.items() if k not in ("eventos", "login_erro")}
         dados = json.loads(json.dumps(dados))
         dados["eventos"] = list(estado["eventos"])[:100]
         dados["hora_servidor"] = agora_iso()
@@ -500,26 +671,86 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return {}
 
+    # ---------------- segurança ----------------
+    def _cabecalhos_seguranca(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+
+    def end_headers(self):
+        self._cabecalhos_seguranca()
+        super().end_headers()
+
+    def _token(self):
+        for parte in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = parte.strip().partition("=")
+            if k == COOKIE_SESSAO:
+                return v
+        return None
+
+    def _sessao(self):
+        token = self._token()
+        with trava:
+            u = sessoes.get(token) if token else None
+            if u and u["expira"] < time.time():
+                sessoes.pop(token, None)
+                u = None
+        return u
+
+    def _exigir(self, perfis):
+        """Devolve o usuário se ele pode acessar; senão responde 401/403 e devolve None."""
+        u = self._sessao()
+        if not u:
+            self._json({"ok": False, "erro": "Faça login para continuar"}, 401)
+            return None
+        if u["perfil"] not in perfis:
+            self._json({"ok": False, "erro": "Seu perfil não tem acesso a esta função"}, 403)
+            return None
+        return u
+
+    def _cookie(self, token, max_age):
+        self.send_header("Set-Cookie", f"{COOKIE_SESSAO}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}")
+
+    def _html(self, arquivo):
+        with open(arquivo, "rb") as f:
+            corpo = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    # ---------------- rotas GET ----------------
     def do_GET(self):
-        rota = self.path.split("?")[0]
+        rota, _, query = self.path.partition("?")
         if rota in ("/", "/index.html"):
-            with open(ARQUIVO_HTML, "rb") as f:
-                corpo = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(corpo)))
-            self.end_headers()
-            self.wfile.write(corpo)
-        elif rota == "/api/estado":
-            self._json(snapshot())
-        elif rota == "/api/portas":
-            self._json(listar_portas())
-        elif rota == "/api/funcionarios":
-            self._json(ler_funcionarios_ino())
-        elif rota == "/video":
-            self._repassar_video()
-        else:
-            self._json({"erro": "rota não encontrada"}, 404)
+            return self._html(ARQUIVO_HTML)
+        if rota in ("/motorista", "/motorista.html"):
+            return self._html(ARQUIVO_HTML_MOTORISTA)
+        if rota == "/api/contas":                       # público (só e-mails de teste, nunca senhas)
+            return self._json(sala.contas() if (sala and MOSTRAR_CONTAS_TESTE) else [])
+        if rota == "/api/sessao":
+            u = self._exigir(TODOS)
+            return u and self._json({"ok": True, "usuario": _usuario_publico(u)})
+        if rota == "/api/estado":                       # painel completo
+            return self._exigir(SALA) and self._json(snapshot())
+        if rota == "/api/me":                           # área do maquinista
+            u = self._exigir(("maquinista",))
+            return u and self._json(snapshot_maquinista(u["id"]))
+        if rota == "/api/motorista/estado":             # tela do motorista
+            u = self._exigir(("motorista",) + SALA)
+            if not u:
+                return None
+            ver_todos = u["perfil"] in SALA
+            return self._json(snapshot_motorista(u["id"], ver_todos), )
+        if rota == "/video":
+            return self._exigir(SALA) and self._repassar_video()
+        if rota == "/api/portas":
+            return self._exigir(ADMIN) and self._json(listar_portas())
+        if rota == "/api/funcionarios":
+            return self._exigir(ADMIN) and self._json(ler_funcionarios_ino())
+        self._json({"erro": "rota não encontrada"}, 404)
 
     def _repassar_video(self):
         """Repassa ao navegador o MJPEG publicado pelo executar_detector.py."""
@@ -549,7 +780,7 @@ class Handler(BaseHTTPRequestHandler):
                                      criado_por=corpo.get("por") or "Agente da sala (manual)")
         elif rota == "/api/sala/alocar":
             _, erro = sala.alocar(corpo.get("solicitacao_id"), corpo.get("motorista_id"),
-                                  por="Agente da sala (manual)")
+                                  por=corpo.get("por") or "Agente da sala (manual)")
         elif rota == "/api/sala/cancelar_solicitacao":
             if not sala.cancelar_solicitacao(corpo.get("id"), por="Agente da sala (site)"):
                 erro = "Solicitação não encontrada"
@@ -564,10 +795,57 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": False, "erro": erro}, 400)
         return self._json({"ok": True})
 
+    # ---------------- rotas POST ----------------
+    # Quem pode chamar cada rota (as não listadas aqui exigem login de admin)
+    PERMISSOES_POST = {
+        "/api/logout": TODOS,
+        "/api/operador/encerrar": SALA,
+        "/api/rfid/simular": SALA,
+        "/api/eventos/limpar": SALA,
+        "/api/detector/iniciar": ADMIN, "/api/detector/parar": ADMIN,
+        "/api/rfid/porta": ADMIN,
+        "/api/telegram/config": ADMIN, "/api/telegram/teste": ADMIN,
+    }
+
     def do_POST(self):
         rota = self.path.split("?")[0]
-        if estado["modo_demo"] and rota.startswith(("/api/detector", "/api/rfid")):
+        # proteção contra CSRF: só aceita JSON (formulário de outro site não consegue mandar)
+        if "application/json" not in (self.headers.get("Content-Type") or ""):
+            return self._json({"ok": False, "erro": "Requisição inválida"}, 415)
+
+        if rota == "/api/login":
+            corpo = self._corpo_json()
+            ip = self.client_address[0]
+            token, u, erro = login_credenciais(corpo.get("email"), corpo.get("senha"), ip)
+            if erro:
+                return self._json({"ok": False, "erro": erro}, 429 if "tentativas" in erro else 401)
+            corpo = json.dumps({"ok": True, "usuario": _usuario_publico(u)}, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self._cookie(token, DURACAO_SESSAO_S)
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+            return None
+
+        perfis = SALA if rota.startswith("/api/sala/") else self.PERMISSOES_POST.get(rota, ADMIN)
+        u = self._exigir(perfis)
+        if not u:
+            return None
+
+        if estado["modo_demo"] and rota.startswith(("/api/detector", "/api/rfid/porta")):
             return self._json({"ok": False, "erro": "Indisponível no modo demo"}, 400)
+        if rota == "/api/logout":
+            encerrar_sessao(self._token())
+            corpo = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self._cookie("", 0)
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+            return None
         if rota == "/api/detector/iniciar":
             iniciar_detector()
         elif rota == "/api/detector/parar":
@@ -577,16 +855,24 @@ class Handler(BaseHTTPRequestHandler):
             with trava:
                 estado["rfid"]["porta_config"] = porta
             trocar_porta.set()
-        elif rota in ("/api/operador/encerrar", "/api/logout"):
+        elif rota == "/api/operador/encerrar":
             encerrar_turno()
-        elif rota == "/api/login/teste":
-            if not login_teste(self._corpo_json().get("epc", "")):
-                return self._json({"ok": False, "erro": "Funcionário não encontrado"}, 400)
+        elif rota == "/api/rfid/simular":
+            # simula o crachá passando no leitor da estação (para testar sem o hardware)
+            epc = str(self._corpo_json().get("epc", "")).upper()
+            m = sala.maquinista_por_epc(epc) if epc else None
+            if m:
+                _ultima_leitura_epc.pop(epc, None)
+                ao_ler_cracha(m["nome"], m["cargo"], epc, None, origem="SIMULADO")
+            else:
+                return self._json({"ok": False, "erro": "Crachá não cadastrado"}, 400)
         elif rota == "/api/eventos/limpar":
             with trava:
                 estado["eventos"].clear()
         elif rota.startswith("/api/sala/"):
-            return self._rotas_sala(rota, self._corpo_json())
+            corpo = self._corpo_json()
+            corpo["por"] = f"{u['nome']} (sala de controle)"   # quem alocou fica registrado
+            return self._rotas_sala(rota, corpo)
         elif rota == "/api/telegram/config":
             corpo = self._corpo_json()
             telegram.configurar(token=corpo.get("token"), senha=corpo.get("senha"))
