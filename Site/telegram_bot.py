@@ -136,6 +136,12 @@ class TelegramBot:
             self.fila.put(("chegada", json.loads(json.dumps(
                 {"chegada": chegada, "solicitacao": solicitacao, "livres": livres or []}))))
 
+    def notificar_acesso(self, como, nome, detalhe=""):
+        """Qualquer funcionário que chega: login por credenciais ('login') ou crachá RFID ('rfid')."""
+        if self.configurado and self.cfg["chats"]:
+            self.fila.put(("acesso", {"como": como, "nome": nome, "detalhe": detalhe,
+                                      "hora": time.strftime("%H:%M:%S")}))
+
     def enviar_teste(self):
         if not self.configurado:
             return "Configure o token primeiro"
@@ -312,6 +318,13 @@ class TelegramBot:
         if tipo == "teste":
             for chat_id in chats:
                 self._enviar(chat_id, "✅ Teste do Painel do Maquinista: o bot está funcionando!")
+        elif tipo == "acesso":
+            via = "🔑 entrou no sistema (login)" if d["como"] == "login" else "📡 passou o crachá RFID"
+            texto = "\n".join([f"👤 <b>{e(d['nome'])}</b> {via}", f"🕒 {e(d['hora'])}"])
+            if d.get("detalhe"):
+                texto += "\n" + e(d["detalhe"])
+            for chat_id in chats:
+                self._enviar(chat_id, texto)
         elif tipo == "chegada":
             c, s = d["chegada"], d.get("solicitacao")
             hora = (c.get("hora") or "").split(" ")[-1]

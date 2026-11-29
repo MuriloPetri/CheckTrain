@@ -249,6 +249,8 @@ def login_credenciais(email, senha, ip):
         return None, None, "E-mail ou senha incorretos."
     _tentativas.pop(chave, None)
     token, u = criar_sessao(tipo, m)
+    if telegram:
+        telegram.notificar_acesso("login", u["nome"], f"Perfil: {u['perfil']}")
     if u["perfil"] == "maquinista" and not sala._em_aberto(m["id"]):
         iniciar_sessao(m, "LOGIN")        # maquinista logado = quem está na cabine (monitorado)
     elif u["perfil"] == "maquinista":
@@ -338,6 +340,8 @@ def ao_ler_cracha(nome, cargo, epc, rssi, origem="RFID"):
                                    "rssi": rssi, "hora": agora_iso(), "cadastrado": True}
         if not _nova_passagem(epc, agora):
             return  # mesma pessoa ainda parada no leitor
+        if telegram and sala and sala._em_aberto((sala.maquinista_por_epc(epc) or {}).get("id")):
+            telegram.notificar_acesso("rfid", nome, f"{cargo or ''} · transporte já solicitado")
 
         m = sala.maquinista_por_epc(epc) if sala else None
         if m and sala._em_aberto(m["id"]):
