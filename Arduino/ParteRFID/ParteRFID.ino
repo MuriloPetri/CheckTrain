@@ -24,9 +24,10 @@ struct Funcionario {
 
 // Substitua pelos códigos EPC de cada adesivo que aparecerem no Monitor Serial:
 Funcionario funcionarios[] = {
-  {"E2801160600002187F218050", "Deivid",   "Maquinista"},
-  {"E2801160600002187F2144F1", "Enzo", "Supervisor"},
-  {"300833B2DDD9014000000001", "Ana",    "Operadora"}
+  {"E2801160600002187F218050", "Deivid Silva",     "Maquinista"},
+  {"E2801160600002187F2144F1", "Enzo Bruno",       "Supervisor"},
+  {"0000000000000000000000A1", "Murilo Petri",     "Operador"},       // TROCAR pelo EPC lido do cartao do Murilo
+  {"0000000000000000000000A2", "Kayo Cartonilho",  "Administrador"}   // TROCAR pelo EPC lido do cartao do Kayo
 };
 const int TOTAL_FUNCIONARIOS = sizeof(funcionarios) / sizeof(funcionarios[0]);
 // ================================================================
