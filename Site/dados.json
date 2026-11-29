@@ -2,7 +2,7 @@
   "maquinistas": [
     {
       "id": "M01",
-      "nome": "Deivid",
+      "nome": "Deivid Silva",
       "cargo": "Maquinista",
       "matricula": "MQ-1001",
       "epc": "E2801160600002187F218050",
@@ -28,7 +28,7 @@
     },
     {
       "id": "M02",
-      "nome": "Enzo",
+      "nome": "Enzo Bruno",
       "cargo": "Supervisor",
       "matricula": "SP-2001",
       "epc": "E2801160600002187F2144F1",
@@ -54,14 +54,14 @@
     },
     {
       "id": "M03",
-      "nome": "Ana",
-      "cargo": "Operadora",
+      "nome": "Murilo Petri",
+      "cargo": "Operador da sala",
       "matricula": "OP-3001",
-      "epc": "300833B2DDD9014000000001",
+      "epc": "0000000000000000000000A1",
       "telefone": "(11) 90000-0003",
-      "base": "Pátio Norte",
+      "base": "Estação Central",
       "endereco": "Rua dos Ipês, 33 - Vila Nova",
-      "trem": "Trem T-205",
+      "trem": "Sala de controle",
       "viagem_min": 10,
       "turno": {
         "inicio": "14:00",
@@ -71,92 +71,36 @@
           1,
           2,
           3,
-          4,
-          5
+          4
         ]
       },
-      "email": "ana@checktrain.com",
-      "senha_hash": "pbkdf2$4383b663053053e6$f8e5dbb557041dae4422521e3a8bfcea5f8608a761967e855936211753fe9c21",
-      "perfil": "maquinista"
+      "email": "murilo@checktrain.com",
+      "perfil": "operador"
     },
     {
       "id": "M04",
-      "nome": "Carlos Mendes",
-      "cargo": "Maquinista",
-      "matricula": "MQ-1002",
-      "epc": "",
+      "nome": "Kayo Cartonilho",
+      "cargo": "Administrador",
+      "matricula": "AD-4001",
+      "epc": "0000000000000000000000A2",
       "telefone": "(11) 90000-0004",
-      "base": "Pátio Norte",
+      "base": "Estação Central",
       "endereco": "Rua Sete de Setembro, 501 - São José",
-      "trem": "Trem T-310",
-      "viagem_min": 22,
+      "trem": "Administração do sistema",
+      "viagem_min": 12,
       "turno": {
-        "inicio": "22:00",
-        "fim": "06:00",
+        "inicio": "08:00",
+        "fim": "17:00",
         "dias": [
           0,
           1,
           2,
           3,
-          4,
-          6
+          4
         ]
       },
-      "email": "carlos.mendes@checktrain.com",
-      "senha_hash": "pbkdf2$bae2df0c3753983d$d661573bfbe1162031b52560d21c016fcfd1d15abf17b0ae069e7e8ee1f4560a",
-      "perfil": "maquinista"
-    },
-    {
-      "id": "M05",
-      "nome": "Juliana Rocha",
-      "cargo": "Maquinista",
-      "matricula": "MQ-1003",
-      "epc": "",
-      "telefone": "(11) 90000-0005",
-      "base": "Estação Jardim",
-      "endereco": "Rua Amazonas, 77 - Bela Vista",
-      "trem": "Trem T-118",
-      "viagem_min": 12,
-      "turno": {
-        "inicio": "14:00",
-        "fim": "22:00",
-        "dias": [
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
-      },
-      "email": "juliana.rocha@checktrain.com",
-      "senha_hash": "pbkdf2$8b11ed6e14e3eb2d$f3bf09e6be94bb6adb25590517ffeb5f853115ed1cfcc1b66d4b7e0ff089e4f0",
-      "perfil": "maquinista"
-    },
-    {
-      "id": "M06",
-      "nome": "Rafael Lima",
-      "cargo": "Maquinista",
-      "matricula": "MQ-1004",
-      "epc": "",
-      "telefone": "(11) 90000-0006",
-      "base": "Estação Central",
-      "endereco": "Travessa das Flores, 9 - Centro",
-      "trem": "Trem T-221",
-      "viagem_min": 8,
-      "turno": {
-        "inicio": "06:00",
-        "fim": "14:00",
-        "dias": [
-          3,
-          4,
-          5,
-          6,
-          0
-        ]
-      },
-      "email": "rafael.lima@checktrain.com",
-      "senha_hash": "pbkdf2$9dff2f9996d5d271$dfeda3c9c671e36f7186c33e58edf8008ff29f487f555be8cd8d76b45a26e7b1",
-      "perfil": "maquinista"
+      "email": "kayo@checktrain.com",
+      "perfil": "admin"
     }
   ],
   "motoristas": [
