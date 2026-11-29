@@ -130,6 +130,12 @@ class TelegramBot:
             if "not modified" not in str(err):
                 raise
 
+    def notificar_chegada(self, chegada, solicitacao=None, livres=None):
+        """Crachá lido no RFID da estação: avisa o Telegram na hora (com botões para alocar, se houver solicitação)."""
+        if self.configurado and self.cfg["chats"]:
+            self.fila.put(("chegada", json.loads(json.dumps(
+                {"chegada": chegada, "solicitacao": solicitacao, "livres": livres or []}))))
+
     def enviar_teste(self):
         if not self.configurado:
             return "Configure o token primeiro"
@@ -306,6 +312,28 @@ class TelegramBot:
         if tipo == "teste":
             for chat_id in chats:
                 self._enviar(chat_id, "✅ Teste do Painel do Maquinista: o bot está funcionando!")
+        elif tipo == "chegada":
+            c, s = d["chegada"], d.get("solicitacao")
+            hora = (c.get("hora") or "").split(" ")[-1]
+            if c.get("cadastrado"):
+                texto = (f"🚉 <b>{e(c['nome'])} chegou na estação</b>\n"
+                         f"👷 {e(c.get('cargo') or '')} · 📍 {e(c.get('base') or 'Estação')}\n"
+                         f"🕒 Crachá lido às {e(hora)} — <b>fim de turno</b>")
+            else:
+                texto = (f"⚠️ <b>Crachá não cadastrado</b> lido na estação às {e(hora)}\n"
+                         f"EPC: <code>{e(c.get('epc') or '')}</code>")
+            teclado = None
+            if s:
+                texto += (f"\n\n🚆 <b>Solicitação de motorista</b> <code>{e(s['id'])}</code>\n"
+                          f"📍 Buscar em: {e(s['origem'])}\n🏁 Levar para: {e(s['destino'])}\n\n"
+                          + ("👇 <b>Escolha o motorista:</b>" if d["livres"] else "⚠️ <i>Nenhum motorista livre agora.</i>"))
+                teclado = self._teclado(s, d["livres"])
+            elif c.get("erro") and c.get("cadastrado"):
+                texto += f"\n\nℹ️ {e(c['erro'])}"
+            for chat_id in chats:
+                m = self._enviar(chat_id, texto, teclado)
+                if s:
+                    self.msgs_sol.setdefault(s["id"], []).append((chat_id, m["message_id"]))
         elif tipo == "solicitacao":
             s = d["solicitacao"]
             texto = self._texto_solicitacao(s)

@@ -9,10 +9,13 @@ Sala de controle (simulação)
 O tempo das corridas é acelerado: SEG_POR_MIN segundos reais = 1 minuto simulado.
 """
 
+import hashlib
 import json
 import os
 import random
+import secrets
 import time
+import unicodedata
 from datetime import datetime
 
 SEG_POR_MIN = 1.0          # 1 minuto simulado = 1 segundo real
@@ -22,6 +25,46 @@ AVISO_FIM_TURNO_MIN = 15   # gera solicitação automática X min antes do fim d
 
 DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 MOTIVOS = ["Fim de turno", "Início de turno", "Alerta de sono", "Outro"]
+SENHA_PADRAO = "1234"      # senha inicial de quem ainda não tem senha cadastrada (troque em dados.json)
+DOMINIO_EMAIL = "checktrain.com"
+
+
+def hash_senha(senha, sal=None):
+    """Guarda só o hash da senha (PBKDF2-SHA256), nunca a senha em texto."""
+    sal = sal or secrets.token_hex(8)
+    h = hashlib.pbkdf2_hmac("sha256", senha.encode("utf-8"), sal.encode(), 100_000).hex()
+    return f"pbkdf2${sal}${h}"
+
+
+def confere_senha(senha, guardado):
+    try:
+        _, sal, _h = guardado.split("$")
+    except (AttributeError, ValueError):
+        return False
+    return secrets.compare_digest(hash_senha(senha, sal), guardado)
+
+
+# Perfis de acesso (quem pode ver/fazer o quê no sistema)
+#   admin      -> tudo (inclusive configurações: Telegram, RFID, detector)
+#   operador   -> sala de controle: monitoramento, chegadas, alocar motoristas
+#   maquinista -> só a própria área (status, função, turno, transporte)
+#   motorista  -> só a própria tela de corridas
+PERFIS = ("admin", "operador", "maquinista", "motorista")
+USUARIOS_PADRAO = [
+    {"id": "U01", "nome": "Central de Controle", "cargo": "Operador da sala", "perfil": "operador",
+     "email": "sala@checktrain.com"},
+    {"id": "U02", "nome": "Administrador", "cargo": "Administrador do sistema", "perfil": "admin",
+     "email": "admin@checktrain.com"},
+]
+
+
+def _perfil_padrao_maquinista(m):
+    return "admin" if m.get("cargo", "").lower().startswith("supervis") else "maquinista"
+
+
+def _email_padrao(nome):
+    base = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().lower().split()
+    return ".".join(base[:1] + base[-1:] if len(base) > 1 else base) + "@" + DOMINIO_EMAIL
 
 DADOS_PADRAO = {
     "maquinistas": [
@@ -126,7 +169,7 @@ class SalaControle:
                            for m in self.dados["motoristas"]}
         self.solicitacoes = []
         self.corridas = []
-        self.auto = True
+        self.auto = False  # quem aloca é o operador da sala (ou o Telegram); o agente automático é opcional
         self.seq = 0
         self.avisos_turno = set()
         self._ultimo_tick = time.time()
@@ -160,7 +203,48 @@ class SalaControle:
             dados = json.loads(json.dumps(DADOS_PADRAO))
         dados.setdefault("maquinistas", [])
         dados.setdefault("motoristas", [])
+        # credenciais de login e perfil de acesso: cria para quem ainda não tem
+        mudou = False
+        if "usuarios" not in dados:
+            dados["usuarios"] = json.loads(json.dumps(USUARIOS_PADRAO)); mudou = True
+        grupos = [(dados["maquinistas"], _perfil_padrao_maquinista),
+                  (dados["motoristas"], lambda _m: "motorista"),
+                  (dados["usuarios"], lambda _m: "operador")]
+        for lista, perfil_padrao in grupos:
+            for m in lista:
+                if not m.get("email"):
+                    m["email"] = _email_padrao(m["nome"]); mudou = True
+                if not m.get("senha_hash"):
+                    m["senha_hash"] = hash_senha(SENHA_PADRAO); mudou = True
+                if m.get("perfil") not in PERFIS:
+                    m["perfil"] = perfil_padrao(m); mudou = True
+        if mudou:
+            try:
+                with open(self.arquivo, "w", encoding="utf-8") as f:
+                    json.dump(dados, f, ensure_ascii=False, indent=2)
+            except OSError as e:
+                print(f"[SALA] Não consegui salvar credenciais em {self.arquivo}: {e}")
         return dados
+
+    def _todas_contas(self):
+        for tipo in ("usuarios", "maquinistas", "motoristas"):
+            for m in self.dados.get(tipo, []):
+                yield tipo, m
+
+    def verificar_login(self, email, senha):
+        """Devolve (tipo, cadastro) se e-mail e senha conferem, senão (None, None)."""
+        email = (email or "").strip().lower()
+        for tipo, m in self._todas_contas():
+            if m.get("email", "").lower() == email:
+                if confere_senha(senha or "", m.get("senha_hash")):
+                    return tipo, m
+                break
+        return None, None
+
+    def contas(self):
+        """Lista de e-mails e perfis (sem senha) para a tela de login de teste."""
+        return [{"nome": m["nome"], "cargo": m.get("cargo") or m.get("veiculo", ""), "email": m["email"],
+                 "perfil": m.get("perfil")} for _t, m in self._todas_contas()]
 
     def maquinista(self, mid):
         return next((m for m in self.dados["maquinistas"] if m["id"] == mid), None)
@@ -181,7 +265,7 @@ class SalaControle:
                 any(c["maquinista_id"] == mid and c["etapa"] != "CONCLUIDA" for c in self.corridas))
 
     # ---------------- solicitações ----------------
-    def solicitar(self, mid, motivo, prioridade="normal", criado_por="Agente da sala"):
+    def solicitar(self, mid, motivo, prioridade="normal", criado_por="Agente da sala", notificar=True):
         with self.trava:
             m = self.maquinista(mid)
             if not m:
@@ -203,8 +287,13 @@ class SalaControle:
             nivel = "critico" if prioridade == "alta" else "info"
             self.evento(nivel, f"Solicitação {s['id']}: motorista para {m['nome']} — {motivo} "
                                f"({origem} → {destino})")
-            self._notificar("solicitacao", solicitacao=self._limpo(s), livres=self._livres_ordenados())
+            if notificar:  # o RFID da estação manda a própria mensagem (chegada + solicitação)
+                self._notificar("solicitacao", solicitacao=self._limpo(s), livres=self._livres_ordenados())
             return s, None
+
+    def livres(self):
+        with self.trava:
+            return [dict(d) for d in self._livres_ordenados()]
 
     def cancelar_solicitacao(self, sid, por="Agente da sala"):
         with self.trava:
@@ -234,7 +323,7 @@ class SalaControle:
             m = self.maquinista(s["maquinista_id"])
             eta = max(2, d["distancia_min"] + random.randint(-1, 3))
             viagem = max(3, int(m.get("viagem_min", 15)) + random.randint(-2, 3))
-            c = {"id": self._novo_id("C"), "solicitacao": s, "maquinista_id": s["maquinista_id"],
+            c = {"id": self._novo_id("C"), "solicitacao": s, "solicitacao_id": s["id"], "maquinista_id": s["maquinista_id"],
                  "maquinista": s["maquinista"], "motorista_id": did, "motorista": d["nome"],
                  "veiculo": d["veiculo"], "placa": d["placa"], "motivo": s["motivo"],
                  "prioridade": s["prioridade"], "origem": s["origem"], "destino": s["destino"],
@@ -333,12 +422,14 @@ class SalaControle:
                 corrida = next((c for c in self.corridas if c["maquinista_id"] == m["id"]
                                 and c["etapa"] not in ("CONCLUIDA", "CANCELADA")), None)
                 pendente = next((s for s in self.solicitacoes if s["maquinista_id"] == m["id"]), None)
-                maqs.append(dict(m, turno_info=info_turno(m["turno"]),
-                                 logado=bool(m.get("epc")) and m["epc"].upper() == epc_logado,
+                pub = {k: v for k, v in m.items() if k != "senha_hash"}  # nunca manda o hash para o site
+                maqs.append(dict(pub, turno_info=info_turno(m["turno"]),
+                                 logado=(m["id"] == (operador or {}).get("id")) or (bool(m.get("epc")) and m["epc"].upper() == epc_logado),
                                  alertas=alertas_por_nome.get(m["nome"], 0),
                                  corrida_ativa=corrida["id"] if corrida else None,
                                  solicitacao_pendente=pendente["id"] if pendente else None))
-            mots = [dict(d, **self.status_mot[d["id"]]) for d in self.dados["motoristas"]]
+            mots = [dict({k: v for k, v in d.items() if k != "senha_hash"}, **self.status_mot[d["id"]])
+                    for d in self.dados["motoristas"]]
             sug = self.sugerir_motorista()
             return {"maquinistas": maqs, "motoristas": mots,
                     "solicitacoes": [{k: v for k, v in s.items() if k != "t"} for s in self.solicitacoes],

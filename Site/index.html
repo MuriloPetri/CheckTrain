@@ -129,11 +129,56 @@
   .login-status .ponto { margin-top: 0; }
   .login-erro { margin-top: 18px; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4); color: #fca5a5;
                 border-radius: 8px; padding: 10px 12px; font-size: 13px; word-break: break-all; }
+  .form-login { display: grid; gap: 12px; text-align: left; }
+  .form-login label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--suave); }
+  .form-login input { font: inherit; font-size: 15px; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--borda);
+                      background: #fff; color: var(--texto); outline: none; }
+  .form-login input:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(0,126,122,.15); }
+  .form-login button { margin-top: 6px; padding: 12px; font-size: 15px; }
+  .chegada { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px; border: 1px solid var(--borda);
+             border-radius: 12px; margin-bottom: 10px; background: #f7f9f9; }
+  .chegada.nova { border-color: var(--vale-amarelo, #edb111); box-shadow: 0 0 0 3px rgba(237,177,17,.2); }
+  .chegada .quem { flex: 1; min-width: 180px; }
+  .chegada .quem small { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .chegada .acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* ===== Controle de acesso por perfil (a proteção de verdade é no servidor) ===== */
+  body:not(.perfil-admin) .so-admin { display: none !important; }
+  body.perfil-maquinista #abas, body.perfil-maquinista main.view, body.perfil-maquinista #btnSom { display: none !important; }
+  body:not(.perfil-maquinista) #v-eu { display: none !important; }
+  body:not(.logado) header, body:not(.logado) #abas, body:not(.logado) main { display: none !important; }
+  .tag-perfil { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .03em;
+                background: var(--vale-claro); color: var(--vale-escuro); text-transform: uppercase; }
+  .aviso-perfil { font-size: 12px; color: var(--suave); margin-top: 8px; }
+  #v-eu { max-width: 860px; margin: 0 auto; padding: 18px 16px 40px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  #v-eu .c-12 { grid-column: span 12; } #v-eu .c-7 { grid-column: span 7; } #v-eu .c-5 { grid-column: span 5; }
+  @media (max-width: 760px) { #v-eu .c-7, #v-eu .c-5 { grid-column: span 12; } }
+  .eu-topo { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .eu-topo .avatar { width: 76px; height: 76px; font-size: 32px; }
+  .eu-topo .nome { font-size: 28px; font-weight: 800; color: var(--vale-escuro); line-height: 1.15; }
+  .eu-topo .sub { color: var(--suave); font-size: 15px; margin-top: 2px; }
+  .transp { border: 1px solid var(--borda); border-radius: 12px; padding: 12px; background: #f7f9f9; margin-bottom: 8px; font-size: 14px; }
+  .transp b { font-size: 15px; }
   .login-teste { margin-top: 26px; border-top: 1px solid var(--borda); padding-top: 18px; }
   .login-teste summary { cursor: pointer; color: var(--suave); font-size: 13px; }
   .login-teste .lista-func { display: grid; gap: 8px; margin-top: 14px; }
   .login-teste button { display: flex; justify-content: space-between; width: 100%; padding: 10px 14px; text-align: left; }
   .login-teste button span { color: var(--suave); }
+  /* Tela de boas-vindas (entre o login e o painel) */
+  #telaBemVindo { position: fixed; inset: 0; z-index: 6; background: radial-gradient(circle at 50% 30%, #1b2330, var(--bg) 70%);
+                  display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .bv-card { width: 100%; max-width: 620px; background: var(--card); border: 1px solid var(--borda); border-radius: 14px;
+             padding: 28px 24px; animation: bvEntra .35s ease-out; }
+  @keyframes bvEntra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .bv-ok { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--verde);
+           background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); padding: 4px 10px; border-radius: 20px; }
+  .bv-topo { display: flex; gap: 18px; align-items: center; margin: 18px 0 6px; flex-wrap: wrap; }
+  .bv-topo .avatar { width: 84px; height: 84px; font-size: 34px; }
+  .bv-ola { color: var(--suave); font-size: 14px; }
+  .bv-nome { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  .bv-cargo { font-size: 16px; color: var(--suave); margin-top: 2px; }
+  .bv-acoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .bv-acoes .cont { font-size: 13px; color: var(--suave); }
+  .bv-acoes button.prim { font-size: 15px; padding: 10px 22px; }
   .usuario { display: flex; align-items: center; gap: 8px; color: var(--texto); }
   .usuario .mini { width: 26px; height: 26px; border-radius: 50%; background: var(--azul); color: #fff; display: grid;
                    place-items: center; font-size: 12px; font-weight: 700; }
@@ -214,40 +259,197 @@
            padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 20; display: none; }
 
   #offline { display: none; background: var(--vermelho); color: #fff; text-align: center; padding: 8px; font-size: 14px; }
+
+  /* =====================================================================
+     TEMA VALE — identidade visual clara: verde-petróleo + amarelo,
+     cabeçalho branco, botões em pílula, cantos arredondados.
+     ===================================================================== */
+  :root {
+    --bg: #f3f6f6; --card: #ffffff; --borda: #dde4e4; --texto: #1d2b2b; --suave: #5d6b6b;
+    --verde: #2e9e4f; --amarelo: #b07a00; --vermelho: #d32f2f; --azul: #007e7a; --cinza: #7a8686;
+    --vale: #007e7a; --vale-escuro: #00574f; --vale-claro: #e6f2f1; --vale-amarelo: #edb111;
+  }
+  body { font-family: "Segoe UI", "Open Sans", system-ui, -apple-system, Roboto, sans-serif; }
+
+  header { background: #fff; border-bottom: 0; box-shadow: 0 2px 10px rgba(0,60,57,.08); padding: 14px 32px;
+           position: sticky; top: 0; z-index: 4; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca svg { width: 42px; height: 42px; flex: none; }
+  .marca b { display: block; font-size: 22px; font-weight: 800; color: var(--vale); letter-spacing: .01em; line-height: 1.1; }
+  .marca b i { font-style: normal; color: var(--vale-amarelo); }
+  .marca span { display: block; font-size: 13px; color: var(--suave); }
+  header .dir { color: var(--suave); }
+  .usuario .mini { background: var(--vale); }
+  .tag-demo { background: var(--vale-amarelo); border-radius: 20px; padding: 3px 10px; }
+
+  nav.abas { background: #fff; border-bottom: 1px solid var(--borda); padding: 0 24px; }
+  nav.abas button { color: #344444; font-size: 15px; font-weight: 500; padding: 14px 16px; border-bottom-width: 3px; }
+  nav.abas button:hover { color: var(--vale); }
+  nav.abas button.ativa { color: var(--vale); border-bottom-color: var(--vale-amarelo); font-weight: 650; }
+
+  .card { border-radius: 16px; border-color: var(--borda); box-shadow: 0 1px 3px rgba(0,60,57,.06); }
+  .card h2 { color: var(--vale); font-weight: 700; }
+  h3 { color: var(--vale); }
+
+  button, select { border-radius: 999px; background: #fff; border: 1.5px solid var(--vale); color: var(--vale);
+                   font-weight: 600; padding: 7px 16px; }
+  button:hover { background: var(--vale-claro); border-color: var(--vale); }
+  button.prim { background: var(--vale); border-color: var(--vale); color: #fff; }
+  button.prim:hover { background: var(--vale-escuro); border-color: var(--vale-escuro); }
+  select { color: var(--texto); border-color: var(--borda); }
+  nav.abas button, nav.abas button:hover { background: none; border-top: 0; border-left: 0; border-right: 0; border-radius: 0; }
+  .login-teste button, .login-teste button:hover { border-radius: 12px; border: 1px solid var(--borda); color: var(--texto); font-weight: 400; }
+  .login-teste button:hover { border-color: var(--vale); background: var(--vale-claro); }
+
+  .metrica, .grid-info div, .escala div, .sol, .corrida { background: #f7f9f9; }
+  .item:hover { background: #f3f7f7; }
+  .item.sel { border-color: var(--vale); background: var(--vale-claro); }
+  .escala .trab { border-color: rgba(0,126,122,.45); color: var(--vale-escuro); background: var(--vale-claro); }
+  .escala .hoje { outline: 2px solid var(--vale-amarelo); }
+  .barra > div { background: var(--vale); }
+
+  .e-ACORDADO  { background: rgba(46,158,79,.12); color: #1e7a3c; }
+  .e-SONOLENTO { background: rgba(237,177,17,.2); color: #8a5f00; }
+  .e-SEM_ROSTO { background: #eef2f2; color: #4a5757; }
+  .e-DESCONHECIDO { background: #f3f5f5; color: var(--suave); }
+  .b-verde { background: rgba(46,158,79,.12); color: #1e7a3c; }
+  .b-amarelo { background: rgba(237,177,17,.22); color: #7a5400; }
+  .b-vermelho { background: rgba(211,47,47,.1); color: #b71c1c; }
+  .b-azul { background: var(--vale-claro); color: var(--vale-escuro); }
+  .b-cinza { background: #eef2f2; color: #4a5757; }
+  .badge { border-radius: 20px; padding: 3px 9px; }
+  .evento.critico { background: rgba(211,47,47,.06); }
+  .evento.info { border-color: var(--vale); }
+  .ponto.ok { box-shadow: 0 0 6px rgba(46,158,79,.6); }
+
+  /* Login e boas-vindas: fundo verde-petróleo, cartão branco */
+  #telaLogin, #telaBemVindo { background: linear-gradient(135deg, var(--vale) 0%, var(--vale-escuro) 100%); }
+  #telaLogin::before, #telaBemVindo::before { content: ""; position: fixed; right: -120px; bottom: -120px; width: 420px; height: 420px;
+    border-radius: 50%; border: 60px solid rgba(237,177,17,.18); pointer-events: none; }
+  .login-card, .bv-card { border: 0; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,40,38,.35); position: relative; }
+  .login-card { padding: 34px 28px; }
+  .login-card .marca { justify-content: center; margin-bottom: 6px; }
+  .login-card h1 { color: var(--vale); }
+  .rfid-icone .cracha, .rfid-icone .onda { border-color: var(--vale); }
+  .rfid-icone .cracha::before { background: var(--vale-amarelo); }
+  .login-erro { background: rgba(211,47,47,.07); border-color: rgba(211,47,47,.35); color: #b71c1c; }
+  .bv-ok { color: #1e7a3c; background: rgba(46,158,79,.1); border-color: rgba(46,158,79,.3); }
+  .bv-nome { color: var(--vale-escuro); }
+  .bv-acoes button.prim { padding: 11px 26px; }
 </style>
 </head>
 <body>
 <div id="offline">Sem conexão com o servidor (servidor.py está rodando?)</div>
 
-<!-- ===== TELA DE LOGIN (pelo crachá RFID) ===== -->
+<!-- ===== TELA DE LOGIN (e-mail e senha) ===== -->
 <div id="telaLogin">
   <div class="login-card">
-    <h1>Painel do Maquinista</h1>
-    <div class="sub">Monitoramento de sono na cabine</div>
-    <div class="rfid-icone">
-      <div class="onda"></div><div class="onda"></div><div class="onda"></div>
-      <div class="cracha"></div>
+    <div class="marca">
+      <svg><use href="#icoTrem"/></svg>
+      <div style="text-align:left"><b>Check<i>Train</i></b><span>Segurança na cabine</span></div>
     </div>
-    <div class="login-msg">Aproxime seu crachá do leitor</div>
-    <div class="login-status"><span class="ponto" id="loginPonto"></span><span id="loginStatus">—</span></div>
+    <div class="sub">Entre com seu e-mail e senha corporativos</div>
+    <form id="formLogin" class="form-login" autocomplete="on">
+      <label>E-mail<input type="email" id="lEmail" placeholder="nome@checktrain.com" autocomplete="username" required></label>
+      <label>Senha<input type="password" id="lSenha" placeholder="••••••" autocomplete="current-password" required></label>
+      <button class="prim" type="submit" id="btnEntrar">Entrar</button>
+    </form>
     <div class="login-erro" id="loginErro" hidden></div>
     <details class="login-teste">
-      <summary>Entrar sem o leitor (teste)</summary>
-      <div class="lista-func" id="listaFunc"><div class="vazio-txt">Carregando funcionários...</div></div>
+      <summary>Contas de teste</summary>
+      <div style="font-size:12px;color:var(--suave);margin-top:10px">Senha inicial de todas: <b>1234</b> (troque em dados.json). Toque numa conta para preencher.</div>
+      <div class="lista-func" id="listaFunc"><div class="vazio-txt">Carregando contas...</div></div>
     </details>
   </div>
 </div>
 
+<!-- ===== TELA DE BOAS-VINDAS (depois do login, antes do painel) ===== -->
+<div id="telaBemVindo" hidden>
+  <div class="bv-card">
+    <span class="bv-ok">✔ <span id="bvOrigem">Crachá reconhecido</span></span>
+    <div class="bv-topo">
+      <div class="avatar" id="bvAvatar">?</div>
+      <div style="flex:1;min-width:0">
+        <div class="bv-ola" id="bvOla">Bem-vindo(a),</div>
+        <div class="bv-nome" id="bvNome">—</div>
+        <div class="bv-cargo" id="bvCargo">—</div>
+        <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap" id="bvBadges"></div>
+      </div>
+    </div>
+    <div class="grid-info" id="bvInfo"></div>
+    <div id="bvTurnoBox">
+      <h3>Escala da semana</h3>
+      <div style="font-size:14px" id="bvTurno">—</div>
+      <div class="escala" id="bvEscala"></div>
+    </div>
+    <div class="bv-acoes">
+      <button id="bvSair">Não sou eu</button>
+      <span class="cont" id="bvCont"></span>
+      <button class="prim" id="bvEntrar">Entrar no painel →</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icoTrem" viewBox="0 0 48 48">
+    <rect x="10" y="5" width="28" height="30" rx="7" fill="#007e7a"/>
+    <rect x="14" y="10" width="20" height="10" rx="2.5" fill="#fff"/>
+    <rect x="10" y="24" width="28" height="4" fill="#edb111"/>
+    <circle cx="17" cy="31" r="2.2" fill="#fff"/><circle cx="31" cy="31" r="2.2" fill="#fff"/>
+    <path d="M15 35 L9 44 M33 35 L39 44" stroke="#00574f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 41 H36" stroke="#00574f" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
 <header>
-  <h1>Painel do Maquinista — Sono + Crachá RFID</h1>
+  <div class="marca">
+    <svg><use href="#icoTrem"/></svg>
+    <div><b>Check<i>Train</i></b><span>Monitoramento de sono do maquinista</span></div>
+  </div>
   <div class="dir">
     <span id="tagDemo" class="tag-demo" hidden>MODO DEMO</span>
-    <span class="usuario" id="usuario" hidden><span class="mini" id="usuarioIni">?</span><span id="usuarioNome"></span></span>
+    <span class="usuario" id="usuario" hidden><span class="mini" id="usuarioIni">?</span><span id="usuarioNome"></span>
+      <span class="tag-perfil" id="usuarioPerfil"></span></span>
     <button id="btnSair">Sair</button>
     <button id="btnSom">🔇 Ativar som de alerta</button>
     <span id="relogio">--:--:--</span>
   </div>
 </header>
+
+<!-- ===== ÁREA DO MAQUINISTA (perfil "maquinista": só os próprios dados) ===== -->
+<div id="v-eu">
+  <section class="card c-12">
+    <div class="eu-topo">
+      <div class="avatar" id="euAvatar">?</div>
+      <div style="flex:1;min-width:0">
+        <div class="nome" id="euNome">—</div>
+        <div class="sub" id="euSub">—</div>
+        <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap" id="euBadges"></div>
+      </div>
+    </div>
+  </section>
+  <section class="card c-7">
+    <h2>Seu status agora</h2>
+    <div id="euEstado" class="estado-grande e-DESCONHECIDO">
+      <div class="rot" id="euEstadoRot">—</div>
+      <div class="sub" id="euEstadoSub">—</div>
+    </div>
+    <div class="aviso-perfil" id="euCabine"></div>
+  </section>
+  <section class="card c-5">
+    <h2>Sua função</h2>
+    <div class="grid-info" id="euInfo" style="grid-template-columns:1fr 1fr;margin:0"></div>
+  </section>
+  <section class="card c-12">
+    <h2>Seu turno</h2>
+    <div style="font-size:15px" id="euTurno">—</div>
+    <div class="escala" id="euEscala"></div>
+  </section>
+  <section class="card c-12">
+    <h2>Seu transporte</h2>
+    <div id="euTransp"><div class="vazio-txt">Nenhum transporte solicitado.</div></div>
+  </section>
+</div>
 
 <nav class="abas" id="abas">
   <button data-aba="monitor" class="ativa">Monitoramento</button>
@@ -283,19 +485,19 @@
   </section>
 
   <section class="card c-operador">
-    <h2>Quem está operando (RFID)</h2>
+    <h2>Quem está operando (login)</h2>
     <div class="operador">
       <div class="avatar vazio" id="avatar">?</div>
       <div>
         <div class="nome" id="opNome">Ninguém identificado</div>
-        <div class="cargo" id="opCargo">Aproxime o crachá do leitor</div>
+        <div class="cargo" id="opCargo">Ninguém logado</div>
       </div>
     </div>
     <div style="margin-top:12px">
       <div class="info-linha"><span>No turno desde</span><b id="opDesde">—</b></div>
       <div class="info-linha"><span>EPC do crachá</span><b id="opEpc">—</b></div>
       <div class="info-linha"><span>Alertas de sono neste operador</span><b id="opAlertas">0</b></div>
-      <div class="info-linha"><span>Última leitura RFID</span><b id="ultLeitura">—</b></div>
+      <div class="info-linha"><span>Último crachá na estação</span><b id="ultLeitura">—</b></div>
     </div>
     <div class="vinculo" id="vinculo"></div>
     <div class="controles">
@@ -311,7 +513,7 @@
       <div style="flex:1;min-width:0">
         <div class="t">Detector de sono <span style="color:var(--suave);font-weight:400">(detector_sono.py)</span></div>
         <div class="m" id="mDet">—</div>
-        <div class="controles">
+        <div class="controles so-admin">
           <button id="btnDetIniciar">Reiniciar</button>
           <button id="btnDetParar">Parar</button>
         </div>
@@ -322,7 +524,7 @@
       <div style="flex:1;min-width:0">
         <div class="t">Leitor RFID <span style="color:var(--suave);font-weight:400">(ParteRFID.ino via USB)</span></div>
         <div class="m" id="mRfid">—</div>
-        <div class="controles">
+        <div class="controles so-admin">
           <select id="selPorta"><option value="AUTO">Automático</option></select>
           <button id="btnPortas">↻</button>
           <button class="prim" id="btnPorta">Usar porta</button>
@@ -335,7 +537,8 @@
         <div class="t">Bot do Telegram <span style="color:var(--suave);font-weight:400">(solicitações de motorista)</span></div>
         <div class="m" id="mTg">—</div>
         <div class="m" id="mTgChats"></div>
-        <div class="controles">
+        <div class="aviso-perfil" id="tgSoAdmin">Configuração do bot: somente administrador.</div>
+        <div class="controles so-admin">
           <input id="tgToken" type="password" placeholder="Token do @BotFather" autocomplete="off"
                  style="flex:1;min-width:150px;font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--borda);background:var(--bg);color:var(--texto)">
           <button class="prim" id="btnTgSalvar">Salvar token</button>
@@ -374,7 +577,7 @@
 <!-- ===== MOTORISTAS ===== -->
 <main class="view" id="v-motoristas" hidden>
   <section class="card c-cheia">
-    <h2>Motoristas que buscam/levam maquinistas</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0">Motoristas que buscam/levam maquinistas</h2><a href="/motorista" target="_blank"><button class="prim">📱 Abrir área do motorista</button></a></div>
     <div class="tabela-wrap"><table id="tabMot"></table></div>
   </section>
 </main>
@@ -398,6 +601,20 @@
       <div class="metrica"><div class="v" id="kLivres">0</div><div class="l">Motoristas disponíveis</div></div>
       <div class="metrica"><div class="v" id="kConcl">0</div><div class="l">Corridas concluídas</div></div>
     </div>
+  </section>
+
+  <section class="card c-cheia">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Chegadas na estação (RFID)</h2>
+        <div style="color:var(--suave);font-size:13px;margin-top:4px">Crachá passado no leitor da estação = fim de turno. Aloque um motorista disponível para buscar o maquinista.</div>
+      </div>
+      <div class="form-sol" style="flex:0 1 auto">
+        <select id="simCracha" title="Simular leitura do crachá (teste sem o leitor)"></select>
+        <button id="btnSimCracha">Simular crachá</button>
+      </div>
+    </div>
+    <div id="listaChegadas"></div>
   </section>
 
   <section class="card c-meia">
@@ -471,38 +688,203 @@ const post = (url, body) => fetch(url, { method: "POST", headers: {"Content-Type
 $("btnDetIniciar").onclick = () => post("/api/detector/iniciar");
 $("btnDetParar").onclick = () => post("/api/detector/parar");
 $("btnEncerrar").onclick = () => post("/api/operador/encerrar");
-$("btnSair").onclick = () => post("/api/logout");
+$("btnSair").onclick = () => sair();
 
-// ---- Login: lista de funcionários lida do ParteRFID.ino ----
-async function carregarFuncionarios() {
+// ---- Login com e-mail e senha ----
+async function carregarFuncionarios() {   // contas de teste (só e-mails, nunca senhas)
   try {
-    const lista = await (await fetch("/api/funcionarios")).json();
-    $("listaFunc").innerHTML = lista.length ? "" : '<div class="vazio-txt">Nenhum funcionário encontrado no ParteRFID.ino</div>';
+    const lista = await (await fetch("/api/contas")).json();
+    $("listaFunc").innerHTML = lista.length ? "" : '<div class="vazio-txt">Nenhuma conta cadastrada em dados.json</div>';
     lista.forEach(f => {
       const b = document.createElement("button");
-      b.innerHTML = `<b>${esc(f.nome)}</b><span>${esc(f.cargo)}</span>`;
-      b.onclick = () => post("/api/login/teste", { epc: f.epc });
+      b.type = "button";
+      b.innerHTML = `<b>${esc(f.nome)} <span style="font-weight:400">· ${esc(f.cargo)}</span></b><span>${esc(f.email)}</span>`;
+      b.onclick = () => { $("lEmail").value = f.email; $("lSenha").value = ""; $("lSenha").focus(); };
       $("listaFunc").appendChild(b);
     });
   } catch (e) { setTimeout(carregarFuncionarios, 2000); }
 }
+$("formLogin").onsubmit = async ev => {
+  ev.preventDefault();
+  $("btnEntrar").disabled = true; $("btnEntrar").textContent = "Entrando...";
+  const r = await fetch("/api/login", { method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ email: $("lEmail").value, senha: $("lSenha").value }) })
+    .then(r => r.json()).catch(() => ({ ok: false, erro: "Sem conexão com o servidor" }));
+  $("btnEntrar").disabled = false; $("btnEntrar").textContent = "Entrar";
+  $("loginErro").hidden = !!r.ok;
+  if (!r.ok) { $("loginErro").textContent = r.erro || "Não foi possível entrar"; $("lSenha").select(); }
+  else { $("lSenha").value = ""; entrar(r.usuario); }
+};
 
-function renderLogin(d) {
-  const logado = !!d.operador;
-  $("telaLogin").hidden = logado;
-  $("usuario").hidden = !logado;
-  $("btnSair").hidden = !logado;
-  if (logado) {
-    $("usuarioIni").textContent = d.operador.nome.charAt(0).toUpperCase();
-    $("usuarioNome").textContent = `${d.operador.nome} · ${d.operador.cargo}`;
-  }
-  $("loginPonto").className = "ponto " + classePonto(d.rfid.status);
-  $("loginStatus").textContent = d.rfid.status === "conectado" ? "Leitor RFID conectado" :
-    `Leitor RFID: ${d.rfid.status}${d.rfid.mensagem ? " — " + d.rfid.mensagem : ""}`;
-  const err = d.login_erro;
-  $("loginErro").hidden = !err;
-  if (err) $("loginErro").textContent = `Crachá não cadastrado (${hora(err.hora)}). EPC: ${err.epc}`;
+// ---- Sessão e perfil de acesso ----
+const NOME_PERFIL = { admin: "Administrador", operador: "Sala de controle", maquinista: "Maquinista", motorista: "Motorista" };
+let usuario = null, geracao = 0;
+function mostrarLogin() {
+  usuario = null; geracao++;
+  document.body.className = "";
+  fecharBemVindo(false); bvChave = null;
+  $("telaLogin").hidden = false;
+  $("usuario").hidden = true; $("btnSair").hidden = true;
+  // limpa tudo da sessão anterior: alerta, som, título, vídeo e cache de telas
+  $("alerta").classList.remove("on");
+  ultimoEstado = null; silenciadoAte = null;
+  document.title = "Painel do Maquinista";
+  video.removeAttribute("src"); video.hidden = true; videoOk = false; videoPid = null; videoTentando = false;
+  for (const k in cache) delete cache[k];
+  maqSel = null;
 }
+function entrar(u) {
+  if (u.perfil === "motorista") { location.href = "/motorista"; return; }
+  usuario = u; geracao++;
+  document.body.className = "logado perfil-" + u.perfil;
+  $("telaLogin").hidden = true; $("loginErro").hidden = true;
+  $("usuario").hidden = false; $("btnSair").hidden = false;
+  $("usuarioIni").textContent = ini(u.nome);
+  $("usuarioNome").textContent = u.nome;
+  $("usuarioPerfil").textContent = NOME_PERFIL[u.perfil] || u.perfil;
+  $("tgSoAdmin").hidden = u.perfil === "admin";
+  if (u.perfil === "admin") carregarPortas();
+  if (u.perfil === "maquinista") atualizarEu(geracao); else atualizar(geracao);
+}
+async function sair() {
+  await post("/api/logout");
+  sessionStorage.removeItem("bemvindo");
+  mostrarLogin();
+}
+async function iniciarSessao() {
+  try {
+    const r = await fetch("/api/sessao", { cache: "no-store" });
+    if (r.ok) { entrar((await r.json()).usuario); return; }
+    mostrarLogin();
+  } catch (e) { $("offline").style.display = "block"; setTimeout(iniciarSessao, 2000); }
+}
+
+// ---- Área do maquinista: só os dados dele (rota /api/me) ----
+async function atualizarEu(g) {
+  if (g !== geracao) return;
+  try {
+    const r = await fetch("/api/me", { cache: "no-store" });
+    if (r.status === 401 || r.status === 403) { mostrarLogin(); return; }
+    renderEu(await r.json());
+    $("offline").style.display = "none";
+  } catch (e) { $("offline").style.display = "block"; }
+  setTimeout(() => atualizarEu(g), 1000);
+}
+const ETAPA_TXT = {A_CAMINHO: "Motorista a caminho", EMBARQUE: "Embarque", EM_VIAGEM: "Em viagem", CONCLUIDA: "Concluída", CANCELADA: "Cancelada"};
+function renderEu(d) {
+  const m = d.eu; if (!m) return;
+  $("relogio").textContent = hora(d.hora_servidor);
+  $("euAvatar").textContent = ini(m.nome); $("euAvatar").style.background = corAvatar(m.id);
+  $("euNome").textContent = m.nome;
+  $("euSub").textContent = `${m.cargo} · ${m.trem}`;
+  const b = [];
+  b.push(m.turno_info.em_turno ? '<span class="badge b-verde">EM TURNO</span>' : '<span class="badge b-cinza">FORA DO TURNO</span>');
+  b.push(d.na_cabine ? '<span class="badge b-azul">NA CABINE · MONITORADO</span>' : '<span class="badge b-cinza">FORA DA CABINE</span>');
+  if (m.alertas) b.push(`<span class="badge b-vermelho">${m.alertas} ALERTA${m.alertas > 1 ? "S" : ""} DE SONO</span>`);
+  $("euBadges").innerHTML = b.join("");
+
+  // status (sono) — só existe quando ele está na cabine
+  const est = d.na_cabine && d.sono && d.sono.estado in TEXTOS ? d.sono.estado : null;
+  $("euEstado").className = "estado-grande e-" + (est || "DESCONHECIDO");
+  $("euEstadoRot").textContent = est ? TEXTOS[est][0] : "FORA DA CABINE";
+  $("euEstadoSub").textContent = est ? TEXTOS[est][1] : "O monitoramento de sono só fica ativo enquanto você está na cabine.";
+  const ch = d.chegadas[0];
+  $("euCabine").textContent = d.na_cabine ? `Monitoramento ativo desde ${hora(d.cabine_desde)}.`
+    : ch ? `Seu crachá foi lido na estação ${ch.base || ""} às ${hora(ch.hora)} (fim de turno).` : "";
+
+  $("euInfo").innerHTML = [["Matrícula", m.matricula], ["Função", m.cargo], ["Trem", m.trem], ["Base / estação", m.base],
+    ["Telefone", m.telefone], ["E-mail", m.email]].map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("");
+
+  $("euTurno").innerHTML = `${esc(m.turno.inicio)} às ${esc(m.turno.fim)} — <b>${esc(m.turno_info.texto)}</b>`;
+  const h = hojeIdx();
+  $("euEscala").innerHTML = d.dias.map((dia, i) => {
+    const t = m.turno.dias.includes(i);
+    return `<div class="${t ? "trab" : "folga"} ${i === h ? "hoje" : ""}"><b>${dia}</b>${t ? esc(m.turno.inicio) + "<br>" + esc(m.turno.fim) : "Folga"}</div>`;
+  }).join("");
+
+  const itens = [];
+  d.solicitacoes.forEach(s => itens.push(`<div class="transp"><b>⏳ Aguardando motorista</b> <span class="badge b-amarelo">${esc(s.motivo.toUpperCase())}</span>
+    <div style="color:var(--suave);margin-top:4px">${esc(s.origem)} → ${esc(s.destino)} · pedido às ${esc(s.hora)}</div></div>`));
+  d.corridas.forEach(c => {
+    const fim = c.etapa === "CONCLUIDA" || c.etapa === "CANCELADA";
+    const min = Math.max(0, Math.ceil(c.restante_s / d.seg_por_min));
+    itens.push(`<div class="transp"><b>🚗 ${esc(c.motorista)}</b> · ${esc(c.veiculo)} <code>${esc(c.placa)}</code>
+      <span class="badge ${fim ? (c.etapa === "CONCLUIDA" ? "b-verde" : "b-cinza") : "b-azul"}">${esc(ETAPA_TXT[c.etapa].toUpperCase())}</span>
+      <div style="color:var(--suave);margin-top:4px">${esc(c.origem)} → ${esc(c.destino)}${fim ? ` · ${esc(c.inicio)}–${esc(c.fim || "")}`
+        : c.etapa === "A_CAMINHO" ? ` · chega em ~${min} min` : c.etapa === "EM_VIAGEM" ? ` · chegada em ~${min} min` : ""}</div></div>`);
+  });
+  $("euTransp").innerHTML = itens.join("") || '<div class="vazio-txt">Nenhum transporte solicitado.</div>';
+
+  // tela de boas-vindas (uma vez por login)
+  renderBemVindo({ operador: { nome: m.nome, cargo: m.cargo, epc: m.epc, email: m.email, origem: "LOGIN",
+                               desde: "sessao-" + usuario.id },
+                   sala: { maquinistas: [m], dias: d.dias }, alertas_por_operador: { [m.nome]: m.alertas } });
+}
+
+function renderLogin(d) { /* o login agora é por sessão (ver entrar/sair) */ }
+
+// ---- Tela de boas-vindas: aparece uma vez a cada login, antes do painel ----
+let bvChave = null, bvTimer = null, bvRestante = 0;
+const BV_SEGUNDOS = 15;
+function renderBemVindo(d) {
+  const op = d.operador;
+  if (!op) { fecharBemVindo(false); bvChave = null; return; }
+  const chave = `${op.epc}|${op.desde}`;
+  if (chave === bvChave) return;                                   // já tratado
+  bvChave = chave;
+  if (sessionStorage.getItem("bemvindo") === chave) return;        // já visto (ex.: recarregou a página)
+
+  const m = d.sala && d.sala.maquinistas.find(x => (op.epc && x.epc === op.epc) || x.nome === op.nome);
+  const h = new Date().getHours();
+  $("bvOla").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", bem-vindo(a)";
+  $("bvOrigem").textContent = op.origem === "DEMO" ? "Login de demonstração" : "Login realizado com sucesso";
+  $("bvAvatar").textContent = ini(op.nome);
+  $("bvAvatar").style.background = corAvatar(m ? m.id : op.nome);
+  $("bvNome").textContent = op.nome;
+  $("bvCargo").textContent = m ? `${m.cargo} · ${m.trem}` : op.cargo;
+
+  const badges = [];
+  if (m && m.turno_info) badges.push(m.turno_info.em_turno ? '<span class="badge b-verde">EM TURNO</span>'
+                                                            : '<span class="badge b-amarelo">FORA DO TURNO</span>');
+  const alertas = d.alertas_por_operador[op.nome] || 0;
+  if (alertas) badges.push(`<span class="badge b-vermelho">${alertas} ALERTA${alertas > 1 ? "S" : ""} DE SONO</span>`);
+  $("bvBadges").innerHTML = badges.join("");
+
+  const info = [
+    ["Matrícula", m && m.matricula], ["Cargo", m ? m.cargo : op.cargo], ["Trem / função", m && m.trem],
+    ["Base / estação", m && m.base], ["Telefone", m && m.telefone], ["Entrada no sistema", op.desde],
+    ["E-mail", op.email], ["Crachá RFID (EPC)", op.epc]
+  ].filter(([, v]) => v);
+  $("bvInfo").innerHTML = info.map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("");
+
+  $("bvTurnoBox").hidden = !(m && m.turno && d.sala.dias);
+  if (m && m.turno && d.sala.dias) {
+    const hj = hojeIdx();
+    $("bvTurno").innerHTML = `${esc(m.turno.inicio)} às ${esc(m.turno.fim)}` +
+      (m.turno_info ? ` — <b>${esc(m.turno_info.texto)}</b>` : "");
+    $("bvEscala").innerHTML = d.sala.dias.map((dia, i) => {
+      const t = m.turno.dias.includes(i);
+      return `<div class="${t ? "trab" : "folga"} ${i === hj ? "hoje" : ""}"><b>${dia}</b>${t ? esc(m.turno.inicio) + "<br>" + esc(m.turno.fim) : "Folga"}</div>`;
+    }).join("");
+  }
+
+  $("telaBemVindo").hidden = false;
+  bvRestante = BV_SEGUNDOS;
+  clearInterval(bvTimer);
+  const tick = () => {
+    $("bvCont").textContent = `Entrando automaticamente em ${bvRestante}s`;
+    if (bvRestante-- <= 0) fecharBemVindo(true);
+  };
+  tick();
+  bvTimer = setInterval(tick, 1000);
+}
+function fecharBemVindo(marcarVisto) {
+  clearInterval(bvTimer); bvTimer = null;
+  if (marcarVisto && bvChave) sessionStorage.setItem("bemvindo", bvChave);
+  $("telaBemVindo").hidden = true;
+}
+$("bvEntrar").onclick = () => fecharBemVindo(true);
+$("bvSair").onclick = () => { fecharBemVindo(false); sair(); };
 $("btnLimpar").onclick = () => post("/api/eventos/limpar");
 $("btnPorta").onclick = () => post("/api/rfid/porta", { porta: $("selPorta").value });
 $("btnPortas").onclick = carregarPortas;
@@ -525,6 +907,7 @@ async function carregarPortas() {
 const video = $("video");
 let videoOk = false, videoPid = null, videoTentando = false;
 function conectarVideo() {
+  if (!usuario || !["admin", "operador"].includes(usuario.perfil)) { videoTentando = false; return; }
   videoTentando = true;
   video.src = "/video?t=" + Date.now();
 }
@@ -570,6 +953,7 @@ function render(d) {
     ultimoSala = d.sala; ultimoSono = d.sono.estado;
     renderMaquinistas(d.sala, d.sono.estado);
     renderMotoristas(d.sala);
+    d_chegadas = d.chegadas || [];
     renderSala(d.sala, d.eventos);
   }
   renderTelegram(d.telegram);
@@ -591,22 +975,22 @@ function render(d) {
   $("avatar").textContent = op ? op.nome.charAt(0).toUpperCase() : "?";
   $("avatar").classList.toggle("vazio", !op);
   $("opNome").textContent = op ? op.nome : "Ninguém identificado";
-  $("opCargo").textContent = op ? op.cargo : "Aproxime o crachá do leitor";
+  $("opCargo").textContent = op ? op.cargo : "Ninguém logado";
   $("opDesde").textContent = op ? op.desde : "—";
   $("opEpc").textContent = op ? op.epc : "—";
   $("opAlertas").textContent = op ? (d.alertas_por_operador[op.nome] || 0) : 0;
   const u = d.ultimo_cracha;
-  $("ultLeitura").textContent = u ? `${hora(u.hora)} · ${u.cadastrado ? u.nome : "não cadastrado"} · ${u.rssi != null ? u.rssi + " dBm" : "login de teste"}` : "—";
+  $("ultLeitura").textContent = u ? `${hora(u.hora)} · ${u.cadastrado ? u.nome : "não cadastrado"} · ${u.rssi != null ? u.rssi + " dBm" : "simulado"}` : "—";
 
   // Ligação entre as duas partes: quem + como está
   const v = $("vinculo");
   const nome = op ? op.nome : "Operador não identificado";
   const cores = {
-    ACORDADO: ["rgba(34,197,94,.15)", "var(--verde)", `✔ ${nome} está acordado`],
-    SONOLENTO: ["rgba(234,179,8,.15)", "var(--amarelo)", `⚠ ${nome} está ficando sonolento`],
+    ACORDADO: ["rgba(46,158,79,.12)", "#1e7a3c", `✔ ${nome} está acordado`],
+    SONOLENTO: ["rgba(237,177,17,.2)", "#8a5f00", `⚠ ${nome} está ficando sonolento`],
     DORMINDO: ["var(--vermelho)", "#fff", `✖ ${nome} está DORMINDO!`],
-    SEM_ROSTO: ["rgba(100,116,139,.18)", "#cbd5e1", `${nome} não aparece na câmera`],
-    DESCONHECIDO: ["rgba(100,116,139,.12)", "var(--suave)", "Sem dados da câmera"]
+    SEM_ROSTO: ["#eef2f2", "#4a5757", `${nome} não aparece na câmera`],
+    DESCONHECIDO: ["#f3f5f5", "var(--suave)", "Sem dados da câmera"]
   }[est];
   v.style.background = cores[0]; v.style.color = cores[1]; v.textContent = cores[2];
 
@@ -659,7 +1043,7 @@ const ETAPAS = ["A_CAMINHO", "EMBARQUE", "EM_VIAGEM", "CONCLUIDA"];
 const ROT_ETAPA = {A_CAMINHO: "A caminho", EMBARQUE: "Embarque", EM_VIAGEM: "Em viagem", CONCLUIDA: "Concluída", CANCELADA: "Cancelada"};
 const FINAL = e => e === "CONCLUIDA" || e === "CANCELADA";
 const ini = n => (n || "?").trim().charAt(0).toUpperCase();
-const CORES_AV = ["#3b82f6", "#8b5cf6", "#0ea5e9", "#14b8a6", "#f97316", "#ec4899", "#22c55e"];
+const CORES_AV = ["#007e7a", "#00574f", "#2a9d8f", "#3d6e70", "#b07a00", "#4f7f3a", "#00838f"];
 const corAvatar = id => CORES_AV[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES_AV.length];
 const hojeIdx = () => (new Date().getDay() + 6) % 7;  // 0 = segunda
 
@@ -728,7 +1112,7 @@ function renderMaquinistas(sala, sono) {
       `<tr><th>Maquinista</th>${sala.dias.map((d, i) => `<th style="${i === h ? "color:var(--texto)" : ""}">${d}${i === h ? " (hoje)" : ""}</th>`).join("")}<th>Agora</th></tr>` +
       sala.maquinistas.map(m => `<tr>
         <td><b>${esc(m.nome)}</b><div style="font-size:12px;color:var(--suave)">${esc(m.cargo)}</div></td>
-        ${sala.dias.map((d, i) => `<td style="font-size:13px;${i === h ? "background:rgba(59,130,246,.06)" : ""}">${
+        ${sala.dias.map((d, i) => `<td style="font-size:13px;${i === h ? "background:rgba(0,126,122,.06)" : ""}">${
           m.turno.dias.includes(i) ? esc(m.turno.inicio) + "–" + esc(m.turno.fim) : '<span style="color:var(--suave)">folga</span>'}</td>`).join("")}
         <td>${m.turno_info.em_turno ? '<span class="badge b-verde">EM TURNO</span>' : '<span class="badge b-cinza">FOLGA</span>'}</td>
       </tr>`).join("");
@@ -754,7 +1138,7 @@ function renderMotoristas(sala) {
   if (!mudou("mot", [sala.motoristas, ativas])) return;
   const corr = id => sala.corridas.find(c => c.id === id);
   $("tabMot").innerHTML =
-    `<tr><th>Motorista</th><th>Veículo</th><th>Placa</th><th>Telefone</th><th>Distância</th><th>Status</th><th>Corrida atual</th></tr>` +
+    `<tr><th>Motorista</th><th>Veículo</th><th>Placa</th><th>Telefone</th><th>Distância</th><th>Status</th><th>Corrida atual</th><th></th></tr>` +
     sala.motoristas.map(d => {
       const c = d.corrida ? corr(d.corrida) : null;
       return `<tr>
@@ -762,6 +1146,7 @@ function renderMotoristas(sala) {
         <td>${esc(d.veiculo)}</td><td>${esc(d.placa)}</td><td>${esc(d.telefone)}</td><td>~${d.distancia_min} min</td>
         <td>${d.status === "DISPONIVEL" ? '<span class="badge b-verde">DISPONÍVEL</span>' : '<span class="badge b-amarelo">EM ROTA</span>'}</td>
         <td>${c ? `${esc(c.id)} · buscando ${esc(c.maquinista)} · ${esc(ROT_ETAPA[c.etapa])}` : "—"}</td>
+        <td><a href="/motorista?id=${encodeURIComponent(d.id)}" target="_blank"><button>Tela do motorista</button></a></td>
       </tr>`;
     }).join("");
 }
@@ -787,6 +1172,8 @@ function renderSala(sala, eventos) {
     if (v) $("fMaq").value = v;
   }
   if (mudou("fMotivo", sala.motivos)) $("fMotivo").innerHTML = sala.motivos.map(x => `<option>${esc(x)}</option>`).join("");
+
+  renderChegadas(d_chegadas, sala, livres);
 
   // Solicitações pendentes (com escolha do motorista)
   if (mudou("sol", [sala.solicitacoes, livres.map(d => [d.id, d.distancia_min]), sala.sugerido, sala.auto])) {
@@ -855,6 +1242,66 @@ function renderSala(sala, eventos) {
       : '<div class="vazio-txt">Nada registrado ainda.</div>';
   }
 }
+// ---------------- Chegadas na estação (RFID) ----------------
+let d_chegadas = [], chegadaVista = null;
+function renderChegadas(chegadas, sala, livres) {
+  // aviso quando um crachá novo é lido na estação
+  const topo = chegadas[0];
+  const chaveTopo = topo ? topo.hora + topo.epc : null;
+  if (chegadaVista !== null && chaveTopo && chaveTopo !== chegadaVista && topo.cadastrado)
+    toast(`🚉 ${topo.nome} chegou na estação — aloque um motorista`);
+  chegadaVista = chaveTopo || "";
+
+  if (mudou("simCracha", sala.maquinistas.map(m => m.id + m.epc))) {
+    const comCracha = sala.maquinistas.filter(m => m.epc);
+    $("simCracha").innerHTML = comCracha.map(m => `<option value="${esc(m.epc)}">${esc(m.nome)} — ${esc(m.cargo)}</option>`).join("");
+  }
+  const sols = Object.fromEntries(sala.solicitacoes.map(s => [s.id, s]));
+  const corrPorSol = Object.fromEntries(sala.corridas.filter(c => c.solicitacao_id).map(c => [c.solicitacao_id, c]));
+  const linhas = chegadas.map((c, i) => {
+    const s = c.solicitacao_id && sols[c.solicitacao_id];
+    const corr = c.solicitacao_id && corrPorSol[c.solicitacao_id];
+    return [c.hora, c.epc, c.solicitacao_id, s ? "P" : "", corr ? corr.etapa + corr.motorista : "", c.erro, i === 0];
+  });
+  if (!mudou("chegadas", [linhas, livres.map(d => [d.id, d.distancia_min]), sala.sugerido])) return;
+  const escolhidos = {};
+  $("listaChegadas").querySelectorAll("select[data-sol]").forEach(x => escolhidos[x.dataset.sol] = x.value);
+  $("listaChegadas").innerHTML = chegadas.length ? chegadas.map((c, i) => {
+    const s = c.solicitacao_id && sols[c.solicitacao_id];
+    const corr = c.solicitacao_id && corrPorSol[c.solicitacao_id];
+    let acao;
+    if (s) {
+      acao = `<select data-sol="${esc(s.id)}">${livres.length
+          ? livres.map(d => `<option value="${esc(d.id)}">${esc(d.nome)} — ${esc(d.veiculo)} (~${d.distancia_min} min)${d.id === sala.sugerido ? " ★ mais perto" : ""}</option>`).join("")
+          : '<option value="">Nenhum motorista livre</option>'}</select>
+        <button class="prim" data-alocar="${esc(s.id)}" ${livres.length ? "" : "disabled"}>Alocar motorista</button>`;
+    } else if (corr) {
+      acao = FINAL(corr.etapa)
+        ? `<span class="badge ${corr.etapa === "CONCLUIDA" ? "b-verde" : "b-cinza"}">${esc(ROT_ETAPA[corr.etapa].toUpperCase())}</span> <span style="font-size:13px">${esc(corr.motorista)}</span>`
+        : `<span class="badge b-azul">${esc(ROT_ETAPA[corr.etapa].toUpperCase())}</span> <span style="font-size:13px"><b>${esc(corr.motorista)}</b> · ${esc(corr.veiculo)} ${esc(corr.placa)}</span>`;
+    } else if (c.erro) {
+      acao = `<span class="badge ${c.cadastrado ? "b-amarelo" : "b-vermelho"}">${esc(c.erro)}</span>`;
+    } else {
+      acao = '<span class="badge b-cinza">SOLICITAÇÃO ENCERRADA</span>';
+    }
+    return `<div class="chegada ${i === 0 && s ? "nova" : ""}">
+      <div class="avatar" style="width:42px;height:42px;font-size:17px;background:${c.maquinista_id ? corAvatar(c.maquinista_id) : "var(--cinza)"}">${esc(ini(c.nome || "?"))}</div>
+      <div class="quem"><b>${esc(c.nome || "Crachá desconhecido")}</b>${c.cargo ? ` <span style="color:var(--suave)">· ${esc(c.cargo)}</span>` : ""}
+        <small>🚉 ${esc(c.base || "Estação")} · crachá lido às ${esc(hora(c.hora))}${c.solicitacao_id ? " · " + esc(c.solicitacao_id) : ""}${c.cadastrado ? "" : " · EPC " + esc(c.epc)}</small></div>
+      <div class="acoes">${acao}</div>
+    </div>`;
+  }).join("") : '<div class="vazio-txt">Nenhum crachá lido na estação ainda. Quando um maquinista passar o cartão, ele aparece aqui.</div>';
+  $("listaChegadas").querySelectorAll("select[data-sol]").forEach(x => {
+    if (escolhidos[x.dataset.sol] && [...x.options].some(o => o.value === escolhidos[x.dataset.sol])) x.value = escolhidos[x.dataset.sol];
+  });
+}
+$("listaChegadas").onclick = e => {
+  const b = e.target.closest("button[data-alocar]"); if (!b) return;
+  const sel = $("listaChegadas").querySelector(`select[data-sol="${b.dataset.alocar}"]`);
+  acao("/api/sala/alocar", { solicitacao_id: b.dataset.alocar, motorista_id: sel ? sel.value : "" });
+};
+$("btnSimCracha").onclick = () => acao("/api/rfid/simular", { epc: $("simCracha").value });
+
 $("listaSol").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.alocar) {
@@ -890,19 +1337,22 @@ $("btnTgTeste").onclick = async () => {
   if (r && r.ok) toast("Mensagem de teste enviada!");
 };
 
-async function atualizar() {
+async function atualizar(g) {
+  if (g === undefined) g = geracao;          // chamado sem argumento = atualização imediata
+  else if (g !== geracao) return;            // laço antigo (trocou de usuário) para aqui
+  const laco = arguments.length > 0;
   try {
     const r = await fetch("/api/estado", { cache: "no-store" });
-    render(await r.json());
+    if (r.status === 401 || r.status === 403) { mostrarLogin(); return; }
+    if (g === geracao) render(await r.json());
     $("offline").style.display = "none";
   } catch (e) {
     $("offline").style.display = "block";
   }
-  setTimeout(atualizar, 400);
+  if (laco) setTimeout(() => atualizar(g), 400);
 }
-carregarPortas();
 carregarFuncionarios();
-atualizar();
+iniciarSessao();
 </script>
 </body>
 </html>
